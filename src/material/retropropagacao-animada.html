@@ -1,0 +1,282 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Retropropagação Animada</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: mesma bancada do Transformer Animado — trilha de 5 etapas, palco com uma rede pequena de verdade e legenda ao lado */
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --ink:#18202E; --muted:#596476; --line:#D5DCE6;
+  --accent:#0F766E; --heat:#D25A22; --q:#2F5FC4;
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E131B; --surface:#161D28; --ink:#E5EAF1; --muted:#95A2B5; --line:#2A3444;
+  --accent:#34B3A6; --heat:#F08B4E; --q:#7FA2F0; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0E131B; --surface:#161D28; --ink:#E5EAF1; --muted:#95A2B5; --line:#2A3444;
+  --accent:#34B3A6; --heat:#F08B4E; --q:#7FA2F0; color-scheme:dark }
+
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 48px}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:22px}
+header{display:grid;gap:8px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(30px,5vw,46px)/1.05 var(--f-display);margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--heat)}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+nav.steps{display:flex;flex-wrap:wrap;gap:8px}
+nav.steps button{font:600 14px/1 var(--f-body);color:var(--muted);background:transparent;border:1px solid var(--line);
+  border-radius:999px;padding:9px 14px;cursor:pointer;display:flex;gap:8px;align-items:center}
+nav.steps button span{font:600 12px/1 var(--f-mono)}
+nav.steps button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+@media (max-width:820px){.stage{grid-template-columns:1fr}}
+.canvas{min-width:0;display:grid;gap:12px;align-content:start}
+.canvas svg{width:100%;height:auto;display:block;overflow:visible}
+.caption{min-width:0;display:grid;gap:12px;align-content:start}
+.caption h2{font:700 24px/1.15 var(--f-display);margin:0;text-wrap:balance}
+.caption p{margin:0}
+.caption .note{font-size:15px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:600 14px/1 var(--f-body);border-radius:8px;padding:10px 14px;cursor:pointer;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+.pager{display:flex;justify-content:space-between;gap:8px}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font:600 14px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink)}
+
+/* SVG */
+.edge{stroke:var(--line);stroke-linecap:round;transition:stroke .5s, stroke-width .5s}
+.edge.fw{stroke:var(--accent)}
+.edge.bw{stroke:var(--heat)}
+.node circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.node.lit circle{stroke:var(--accent);stroke-width:3}
+.node.err circle{stroke:var(--heat);stroke-width:3}
+.node text{font:600 15px var(--f-mono);fill:var(--ink);font-variant-numeric:tabular-nums}
+.lbl{font:600 12px var(--f-mono);fill:var(--muted);letter-spacing:.06em}
+.small{font:13px var(--f-body);fill:var(--muted)}
+.num{font:600 13px var(--f-mono);fill:var(--ink);font-variant-numeric:tabular-nums}
+.gnum{font:600 12px var(--f-mono);fill:var(--heat);font-variant-numeric:tabular-nums}
+.q{font:700 22px var(--f-display);fill:var(--heat)}
+.pulse{fill:var(--accent)}
+.pulse.b{fill:var(--heat)}
+.track{fill:var(--bg);stroke:var(--line)}
+.barO{fill:var(--accent);transition:width .8s}
+.barT{fill:none;stroke:var(--ink);stroke-dasharray:4 4}
+.grid{stroke:var(--line);stroke-width:1}
+.curve{fill:none;stroke:var(--heat);stroke-width:2.5;stroke-linejoin:round}
+.area{fill:var(--heat);opacity:.12}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Rumelhart, Hinton &amp; Williams, 1986 · Nature</div>
+    <h1>Como uma rede <em>aprende com o erro</em></h1>
+    <p class="lead">Uma rede pequena de verdade, com 2 entradas, 3 neurônios ocultos e 1 saída. Todos os números são calculados ao vivo nesta página: o que você vê na etapa 5 é a rede aprendendo de fato.</p>
+  </header>
+  <nav class="steps" id="steps" aria-label="Etapas"></nav>
+  <section class="stage" aria-live="polite">
+    <div class="canvas" id="canvas"></div>
+    <div class="caption" id="caption"></div>
+  </section>
+  <div class="pager">
+    <button class="btn" id="prev" type="button">← Etapa anterior</button>
+    <button class="btn primary" id="next" type="button">Próxima etapa →</button>
+  </div>
+</div>
+
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg";
+const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function el(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in (a||{}))e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+const sig=z=>1/(1+Math.exp(-z));
+const X=[1,0.5], T=1, LR=2;
+const W1_0=[[0.4,-0.6,0.2],[0.3,0.8,-0.5]], W2_0=[0.5,-0.4,0.9];
+const clone=o=>JSON.parse(JSON.stringify(o));
+let W1=clone(W1_0), W2=clone(W2_0), losses=[];
+
+function forward(){const h=[0,1,2].map(j=>sig(X[0]*W1[0][j]+X[1]*W1[1][j]));const y=sig(h.reduce((s,v,j)=>s+v*W2[j],0));return {h,y,loss:0.5*(y-T)**2};}
+function backward(f){const dO=(f.y-T)*f.y*(1-f.y);const g2=f.h.map(v=>dO*v);const dH=f.h.map((v,j)=>dO*W2[j]*v*(1-v));
+  const g1=[0,1].map(i=>[0,1,2].map(j=>dH[j]*X[i]));return {dO,dH,g1,g2};}
+function update(){const f=forward(),g=backward(f);for(let i=0;i<2;i++)for(let j=0;j<3;j++)W1[i][j]-=LR*g.g1[i][j];for(let j=0;j<3;j++)W2[j]-=LR*g.g2[j];}
+
+/* posições */
+const PI=[{x:110,y:130},{x:110,y:270}], PH=[{x:400,y:80},{x:400,y:200},{x:400,y:320}], PO={x:690,y:200};
+
+function drawNet(opts){
+  opts=opts||{};
+  const s=el("svg",{viewBox:"0 0 800 400",role:"img","aria-label":"Rede neural com 2 entradas, 3 neurônios ocultos e 1 saída"});
+  el("text",{x:110,y:30,"text-anchor":"middle",class:"lbl"},s).textContent="ENTRADA";
+  el("text",{x:400,y:30,"text-anchor":"middle",class:"lbl"},s).textContent="CAMADA OCULTA";
+  el("text",{x:690,y:30,"text-anchor":"middle",class:"lbl"},s).textContent="SAÍDA";
+  const gE=el("g",{},s), gL=el("g",{},s), gN=el("g",{},s), gP=el("g",{},s);
+  const e1=[[],[]], e2=[];
+  for(let i=0;i<2;i++)for(let j=0;j<3;j++){const l=el("line",{x1:PI[i].x,y1:PI[i].y,x2:PH[j].x,y2:PH[j].y,class:"edge"},gE);l.style.strokeWidth=1.5+Math.abs(W1[i][j])*4;e1[i][j]=l;}
+  for(let j=0;j<3;j++){const l=el("line",{x1:PH[j].x,y1:PH[j].y,x2:PO.x,y2:PO.y,class:"edge"},gE);l.style.strokeWidth=1.5+Math.abs(W2[j])*4;e2[j]=l;}
+  function node(p,txt,r){const g=el("g",{class:"node"},gN);el("circle",{cx:p.x,cy:p.y,r:r||32},g);const t=el("text",{x:p.x,y:p.y+5,"text-anchor":"middle"},g);t.textContent=txt;return {g,t};}
+  const nI=PI.map((p,i)=>node(p,X[i].toFixed(1)));
+  const nH=PH.map(p=>node(p,"·"));
+  const nO=node(PO,"·",38);
+  return {s,gL,gP,e1,e2,nI,nH,nO};
+}
+function along(gP,a,b,t,back){const c=el("circle",{r:6,class:"pulse"+(back?" b":"")},gP);c.setAttribute("cx",a.x+(b.x-a.x)*t);c.setAttribute("cy",a.y+(b.y-a.y)*t);}
+function animate(dur,fn,done){if(RM){fn(1);done&&done();return ()=>{};}let t0=null,raf;function fr(n){if(t0===null)t0=n;const p=Math.min(1,(n-t0)/dur);fn(p);if(p<1)raf=requestAnimationFrame(fr);else done&&done();}raf=requestAnimationFrame(fr);return ()=>cancelAnimationFrame(raf);}
+const pct=v=>Math.round(v*100)+"%";
+
+let cleanup=null; const canvas=document.getElementById("canvas"), caption=document.getElementById("caption");
+
+/* 1. O problema */
+function scene1(){
+  W1=clone(W1_0);W2=clone(W2_0);
+  const N=drawNet(); const f=forward();
+  N.nH.forEach((n,j)=>n.t.textContent="?"); N.nO.t.textContent=pct(f.y);
+  for(let i=0;i<2;i++)for(let j=0;j<3;j++){const a=PI[i],b=PH[j];el("text",{x:a.x+(b.x-a.x)*.55,y:a.y+(b.y-a.y)*.55-6,"text-anchor":"middle",class:"q"},N.gL).textContent="?";}
+  for(let j=0;j<3;j++){const a=PH[j];el("text",{x:a.x+(PO.x-a.x)*.5,y:a.y+(PO.y-a.y)*.5-8,"text-anchor":"middle",class:"q"},N.gL).textContent="?";}
+  el("text",{x:690,y:265,"text-anchor":"middle",class:"small"},N.s).textContent="disse “gato”";
+  el("text",{x:690,y:283,"text-anchor":"middle",class:"small"},N.s).textContent="com 64% de certeza";
+  canvas.replaceChildren(N.s);
+  caption.innerHTML=`<h2>O problema: de quem é a culpa?</h2>
+  <p>A rede viu uma foto de gato e respondeu “64% gato”. O certo seria 100%. Ela tem 9 conexões, cada uma com um <strong>peso</strong>, e são esses pesos que ela precisa ajustar para acertar.</p>
+  <p>Para os 3 pesos que chegam à saída, ainda dá para imaginar o ajuste. Mas e os 6 pesos das camadas ocultas? Ninguém sabe qual deveria ser o valor “certo” delas. Esse era o obstáculo que travava as redes com várias camadas.</p>
+  <p class="note">A grossura de cada linha mostra o tamanho do peso. Nas próximas etapas, a rede resolve o problema em três movimentos: ida, erro e volta.</p>`;
+}
+
+/* 2. Ida */
+function scene2(){
+  const N=drawNet(); const f=forward(); canvas.replaceChildren(N.s);
+  const ctr=document.createElement("div");ctr.className="controls";ctr.innerHTML=`<button class="btn" type="button" id="rp">Repetir a ida</button>`;canvas.append(ctr);
+  let stop=()=>{};
+  function run(){stop();N.nH.forEach(n=>{n.t.textContent="·";n.g.classList.remove("lit");});N.nO.t.textContent="·";N.nO.g.classList.remove("lit");
+    N.e1.flat().concat(N.e2).forEach(e=>e.classList.remove("fw"));
+    stop=animate(2600,p=>{N.gP.replaceChildren();
+      const p1=Math.min(1,p/0.45), p2=Math.max(0,(p-0.5)/0.45);
+      if(p<0.5){for(let i=0;i<2;i++)for(let j=0;j<3;j++){N.e1[i][j].classList.add("fw");along(N.gP,PI[i],PH[j],p1);}}
+      if(p>=0.45){N.nH.forEach((n,j)=>{n.t.textContent=f.h[j].toFixed(2);n.g.classList.add("lit");});}
+      if(p>=0.5&&p<1){for(let j=0;j<3;j++){N.e2[j].classList.add("fw");along(N.gP,PH[j],PO,Math.min(1,p2));}}
+    },()=>{N.gP.replaceChildren();N.nH.forEach((n,j)=>{n.t.textContent=f.h[j].toFixed(2);n.g.classList.add("lit");});N.e2.forEach(e=>e.classList.add("fw"));N.nO.t.textContent=pct(f.y);N.nO.g.classList.add("lit");});}
+  ctr.querySelector("#rp").onclick=run; run();
+  caption.innerHTML=`<h2>Movimento 1: a ida</h2>
+  <p>Os números de entrada atravessam a rede da esquerda para a direita. Cada neurônio oculto multiplica as entradas pelos pesos, soma tudo e passa o resultado por uma função que o espreme entre 0 e 1.</p>
+  <p>A saída faz o mesmo com os três neurônios ocultos e chega a <strong>${pct(f.y)}</strong>: a resposta da rede.</p>
+  <p class="note">Em inglês, <em>forward pass</em>. Nada é aprendido aqui: a rede só calcula a resposta com os pesos que tem.</p>`;
+  return ()=>stop();
+}
+
+/* 3. Erro */
+function scene3(){
+  const f=forward();
+  const s=el("svg",{viewBox:"0 0 800 300",role:"img","aria-label":"Comparação entre a resposta da rede e a resposta correta"});
+  el("text",{x:0,y:24,class:"lbl"},s).textContent="RESPOSTA DA REDE";
+  el("rect",{x:0,y:40,width:800,height:44,rx:8,class:"track"},s);
+  const bo=el("rect",{x:0,y:40,width:0,height:44,rx:8,class:"barO"},s);
+  const to=el("text",{x:12,y:68,class:"num"},s);
+  el("text",{x:0,y:130,class:"lbl"},s).textContent="RESPOSTA CORRETA";
+  el("rect",{x:0,y:146,width:800,height:44,rx:8,class:"track"},s);
+  el("rect",{x:1,y:147,width:798,height:42,rx:8,class:"barT"},s);
+  el("text",{x:12,y:174,class:"num"},s).textContent="100% gato";
+  const gap=el("rect",{x:800*f.y,y:40,width:0,height:44,fill:"var(--heat)",opacity:.35},s);
+  const lt=el("text",{x:0,y:240,class:"lbl"},s); lt.textContent="ERRO (FUNÇÃO DE PERDA)";
+  const lv=el("text",{x:0,y:272,class:"num"},s); lv.style.fontSize="22px"; lv.style.fill="var(--heat)";
+  canvas.replaceChildren(s);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{bo.setAttribute("width",800*f.y);}));
+  to.textContent=pct(f.y)+" gato";
+  const stop=animate(1600,p=>{gap.setAttribute("width",800*(1-f.y)*Math.max(0,(p-.4)/.6));if(p>.7)lv.textContent=`½ × (${f.y.toFixed(2)} − 1)² = ${f.loss.toFixed(4)}`;});
+  caption.innerHTML=`<h2>Movimento 2: medir o erro</h2>
+  <p>A resposta é comparada com a correta. A faixa laranja é a distância entre as duas.</p>
+  <p>Uma <strong>função de perda</strong> transforma essa distância num único número. Aqui usamos a mais simples: metade da diferença ao quadrado. O objetivo do treino é levar esse número a zero.</p>
+  <p class="note">Elevar ao quadrado faz erros grandes pesarem muito mais que erros pequenos, e deixa o número sempre positivo.</p>`;
+  return stop;
+}
+
+/* 4. Volta */
+function scene4(){
+  const N=drawNet(); const f=forward(), g=backward(f); canvas.replaceChildren(N.s);
+  N.nH.forEach((n,j)=>n.t.textContent=f.h[j].toFixed(2)); N.nO.t.textContent=pct(f.y);
+  const ctr=document.createElement("div");ctr.className="controls";ctr.innerHTML=`<button class="btn" type="button" id="rp">Repetir a volta</button>`;canvas.append(ctr);
+  const max=Math.max(...g.g2.map(Math.abs),...g.g1.flat().map(Math.abs));
+  let stop=()=>{};
+  function label(a,b,v,t){const tx=el("text",{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t-8,"text-anchor":"middle",class:"gnum"},N.gL);tx.textContent=(v>0?"+":"")+v.toFixed(3);}
+  function run(){stop();N.gL.replaceChildren();N.nO.g.classList.remove("err");N.nH.forEach(n=>n.g.classList.remove("err"));
+    N.e1.flat().concat(N.e2).forEach(e=>{e.classList.remove("bw");});
+    stop=animate(3600,p=>{N.gP.replaceChildren();
+      if(p>0.05)N.nO.g.classList.add("err");
+      const p1=Math.min(1,Math.max(0,(p-.1)/.35)), p2=Math.max(0,(p-.55)/.35);
+      if(p>.1&&p<.48){for(let j=0;j<3;j++){N.e2[j].classList.add("bw");along(N.gP,PO,PH[j],p1,true);}}
+      if(p>=.45&&!N.gL.childNodes.length){for(let j=0;j<3;j++){N.e2[j].style.strokeWidth=1.5+Math.abs(g.g2[j])/max*10;label(PH[j],PO,g.g2[j],.5);}N.nH.forEach(n=>n.g.classList.add("err"));}
+      if(p>=.55&&p<1){for(let i=0;i<2;i++)for(let j=0;j<3;j++){N.e1[i][j].classList.add("bw");along(N.gP,PH[j],PI[i],Math.min(1,p2),true);}}
+    },()=>{N.gP.replaceChildren();if(!N.gL.childNodes.length){for(let j=0;j<3;j++){N.e2[j].classList.add("bw");N.e2[j].style.strokeWidth=1.5+Math.abs(g.g2[j])/max*10;label(PH[j],PO,g.g2[j],.5);}}
+      N.nO.g.classList.add("err");N.nH.forEach(n=>n.g.classList.add("err"));
+      for(let i=0;i<2;i++)for(let j=0;j<3;j++){N.e1[i][j].classList.add("bw");N.e1[i][j].style.strokeWidth=1.5+Math.abs(g.g1[i][j])/max*10;label(PI[i],PH[j],g.g1[i][j],.42);}});}
+  ctr.querySelector("#rp").onclick=run; run();
+  caption.innerHTML=`<h2>Movimento 3: a volta</h2>
+  <p>Agora o erro viaja de trás para frente. Primeiro, calcula-se o quanto cada um dos 3 pesos da saída contribuiu para o erro. Depois, essa conta é <strong>reaproveitada</strong> para calcular a culpa dos 6 pesos da camada oculta, sem refazer nada do zero. É a regra da cadeia do cálculo.</p>
+  <p>Cada número laranja é um <strong>gradiente</strong>: quanto o erro muda se aquele peso mudar um pouquinho. Quanto mais grossa a linha, maior a culpa.</p>
+  <p class="note">Os sinais negativos dizem que aumentar aquele peso diminui o erro. Repare que os gradientes da camada oculta são menores: o sinal enfraquece ao voltar. Em redes muito profundas, isso vira o problema do gradiente que desaparece.</p>`;
+  return ()=>stop();
+}
+
+/* 5. Ajuste e repetição */
+function scene5(){
+  W1=clone(W1_0);W2=clone(W2_0);losses=[forward().loss];
+  const wrap=document.createElement("div");wrap.style.display="grid";wrap.style.gap="12px";
+  const netHost=document.createElement("div");
+  const stats=document.createElement("div");stats.className="stats";
+  const ctr=document.createElement("div");ctr.className="controls";
+  ctr.innerHTML=`<button class="btn primary" type="button" id="one">Ajustar 1 vez</button><button class="btn" type="button" id="many">Treinar 100 ciclos</button><button class="btn" type="button" id="reset">Recomeçar</button>`;
+  const chart=el("svg",{viewBox:"0 0 800 200",role:"img","aria-label":"Curva do erro ao longo dos ciclos de treino"});
+  wrap.append(netHost,stats,ctr,chart);canvas.replaceChildren(wrap);
+  let timer=null;
+  function render(){
+    const f=forward(); const N=drawNet(); N.nH.forEach((n,j)=>n.t.textContent=f.h[j].toFixed(2)); N.nO.t.textContent=pct(f.y); N.nO.g.classList.add("lit");
+    N.e1.flat().concat(N.e2).forEach(e=>e.classList.add("fw")); netHost.replaceChildren(N.s);
+    stats.innerHTML=`<span>ciclos <b>${losses.length-1}</b></span><span>resposta <b>${pct(f.y)} gato</b></span><span>erro <b>${f.loss.toFixed(4)}</b></span>`;
+    chart.replaceChildren();
+    const L0=losses[0], n=Math.max(100,losses.length-1), x=i=>50+i/n*740, y=v=>170-v/L0*150;
+    [0,.5,1].forEach(t=>{el("line",{x1:50,x2:790,y1:y(L0*t),y2:y(L0*t),class:"grid"},chart);el("text",{x:44,y:y(L0*t)+4,"text-anchor":"end",class:"num"},chart).textContent=(L0*t).toFixed(3);});
+    el("text",{x:50,y:194,class:"small"},chart).textContent="ciclo 0"; el("text",{x:790,y:194,"text-anchor":"end",class:"small"},chart).textContent="ciclo "+n;
+    el("text",{x:58,y:14,class:"lbl"},chart).textContent="ERRO AO LONGO DO TREINO";
+    const pts=losses.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
+    if(losses.length>1){el("polygon",{points:`${x(0)},170 ${pts} ${x(losses.length-1)},170`,class:"area"},chart);el("polyline",{points:pts,class:"curve"},chart);}
+    el("circle",{cx:x(losses.length-1),cy:y(losses[losses.length-1]),r:5,fill:"var(--heat)"},chart);
+  }
+  function step(){update();losses.push(forward().loss);}
+  ctr.querySelector("#one").onclick=()=>{step();render();};
+  ctr.querySelector("#many").onclick=()=>{if(timer)return;let k=0;const b=ctr.querySelector("#many");b.disabled=true;
+    if(RM){for(let i=0;i<100;i++)step();render();b.disabled=false;return;}
+    timer=setInterval(()=>{for(let i=0;i<2;i++)step();k+=2;render();if(k>=100){clearInterval(timer);timer=null;b.disabled=false;}},40);};
+  ctr.querySelector("#reset").onclick=()=>{clearInterval(timer);timer=null;ctr.querySelector("#many").disabled=false;W1=clone(W1_0);W2=clone(W2_0);losses=[forward().loss];render();};
+  render();
+  caption.innerHTML=`<h2>Ajustar e repetir</h2>
+  <p>Com os gradientes em mãos, cada peso dá um pequeno passo no sentido <strong>contrário</strong> ao seu gradiente: é o gradiente descendente. O tamanho do passo é a taxa de aprendizado (aqui, 2).</p>
+  <p>Clique em “Ajustar 1 vez” e veja a resposta subir um pouco. Depois treine 100 ciclos: cada ciclo é ida, erro, volta e ajuste, e o erro desce até quase zero.</p>
+  <p class="note">O que Rumelhart, Hinton e Williams mostraram em 1986 é que, repetindo esse ciclo com muitos exemplos, as camadas ocultas aprendem sozinhas representações úteis. Um modelo como o GPT faz o mesmo, com bilhões de pesos e trilhões de exemplos.</p>`;
+  return ()=>clearInterval(timer);
+}
+
+const scenes=[{n:"O problema",f:scene1},{n:"Ida",f:scene2},{n:"Erro",f:scene3},{n:"Volta",f:scene4},{n:"Ajustar e repetir",f:scene5}];
+const nav=document.getElementById("steps"); let cur=0;
+scenes.forEach((sc,i)=>{const b=document.createElement("button");b.type="button";b.innerHTML=`<span>${i+1}</span>${sc.n}`;b.onclick=()=>go(i);nav.append(b);});
+function go(i){ if(cleanup){cleanup();cleanup=null;} cur=i;
+  if(i<4){W1=clone(W1_0);W2=clone(W2_0);}
+  [...nav.children].forEach((b,k)=>{if(k===i)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");});
+  cleanup=scenes[i].f()||null;
+  document.getElementById("prev").disabled=i===0; document.getElementById("next").disabled=i===scenes.length-1;
+  try{history.replaceState(null,"","#etapa-"+(i+1));}catch(e){}
+}
+document.getElementById("prev").onclick=()=>cur>0&&go(cur-1);
+document.getElementById("next").onclick=()=>cur<scenes.length-1&&go(cur+1);
+const m=/^#etapa-(\d)$/.exec(location.hash); go(m? Math.min(scenes.length-1,Math.max(0,+m[1]-1)) : 0);
+window.addEventListener("hashchange",()=>{const mm=/^#etapa-(\d)$/.exec(location.hash); if(mm&&+mm[1]-1!==cur) go(+mm[1]-1);});
+})();
+</script>
+
+</body></html>

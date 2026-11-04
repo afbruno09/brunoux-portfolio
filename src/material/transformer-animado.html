@@ -1,0 +1,347 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Transformer Animado</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: uma bancada de laboratório — cabeçalho curto, trilha de 5 etapas numeradas, palco animado com legenda ao lado */
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --ink:#18202E; --muted:#596476; --line:#D5DCE6;
+  --accent:#0F766E; --heat:#D25A22; --heat-soft:#F7DECF; --q:#2F5FC4;
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E131B; --surface:#161D28; --ink:#E5EAF1; --muted:#95A2B5; --line:#2A3444;
+  --accent:#34B3A6; --heat:#F08B4E; --heat-soft:#3B2519; --q:#7FA2F0; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0E131B; --surface:#161D28; --ink:#E5EAF1; --muted:#95A2B5; --line:#2A3444;
+  --accent:#34B3A6; --heat:#F08B4E; --heat-soft:#3B2519; --q:#7FA2F0; color-scheme:dark }
+
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 48px}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:22px}
+header{display:grid;gap:8px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(30px,5vw,46px)/1.05 var(--f-display);margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--heat)}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+
+nav.steps{display:flex;flex-wrap:wrap;gap:8px}
+nav.steps button{font:600 14px/1 var(--f-body);color:var(--muted);background:transparent;border:1px solid var(--line);
+  border-radius:999px;padding:9px 14px;cursor:pointer;display:flex;gap:8px;align-items:center}
+nav.steps button span{font:600 12px/1 var(--f-mono);color:var(--muted)}
+nav.steps button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.steps button[aria-current="step"] span{color:var(--bg)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+@media (max-width:820px){.stage{grid-template-columns:1fr}}
+.canvas{min-width:0;display:grid;gap:12px;align-content:start}
+.canvas svg{width:100%;height:auto;display:block;overflow:visible}
+.caption{min-width:0;display:grid;gap:12px;align-content:start}
+.caption h2{font:700 24px/1.15 var(--f-display);margin:0;text-wrap:balance}
+.caption p{margin:0}
+.caption .note{font-size:15px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.cite{font:12px/1.4 var(--f-mono);color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:600 14px/1 var(--f-body);border-radius:8px;padding:10px 14px;cursor:pointer;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn[aria-pressed="true"]{border-color:var(--heat);color:var(--heat)}
+.btn:disabled{opacity:.45;cursor:default}
+.pager{display:flex;justify-content:space-between;gap:8px}
+
+/* SVG */
+.tok rect{fill:var(--bg);stroke:var(--line);transition:fill .5s, stroke .3s}
+.tok text{font:600 17px var(--f-mono);fill:var(--ink)}
+.tok.click{cursor:pointer}
+.tok.src rect{stroke:var(--q);stroke-width:2.5}
+.lbl{font:600 12px var(--f-mono);fill:var(--muted);letter-spacing:.06em}
+.small{font:13px var(--f-body);fill:var(--muted)}
+.num{font:600 13px var(--f-mono);fill:var(--ink)}
+.arc{fill:none;stroke:var(--heat);stroke-linecap:round;transition:stroke-width .7s, opacity .7s}
+.link{stroke:var(--accent);stroke-width:1.2;fill:none}
+.box rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.box.hl rect{stroke:var(--accent)}
+.box text{font:600 15px var(--f-body);fill:var(--ink)}
+.res{fill:none;stroke:var(--heat);stroke-width:2;stroke-dasharray:6 6}
+.flow{fill:none;stroke:var(--muted);stroke-width:2}
+.dot{fill:var(--accent)}
+.dot.r{fill:var(--heat)}
+.bar{fill:var(--heat);transition:width .8s cubic-bezier(.3,.7,.2,1)}
+.bar.q{fill:var(--q)}
+.track{fill:var(--bg);stroke:var(--line)}
+.heads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.heads{grid-template-columns:1fr}}
+.head{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.head b{font:600 13px var(--f-mono);color:var(--heat)}
+.head div{font-size:14px;color:var(--muted)}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){ .draw{animation:none;stroke-dashoffset:0} *{transition:none!important} }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Vaswani et al., 2017 · “Attention Is All You Need”</div>
+    <h1>Como o Transformer <em>presta atenção</em></h1>
+    <p class="lead">Cinco etapas animadas, na ordem em que o artigo apresenta as ideias. Os pesos mostrados são ilustrativos: servem para ver o mecanismo, não são medidos de um modelo real.</p>
+  </header>
+  <nav class="steps" id="steps" aria-label="Etapas"></nav>
+  <section class="stage" aria-live="polite">
+    <div class="canvas" id="canvas"></div>
+    <div class="caption" id="caption"></div>
+  </section>
+  <div class="pager">
+    <button class="btn" id="prev" type="button">← Etapa anterior</button>
+    <button class="btn primary" id="next" type="button">Próxima etapa →</button>
+  </div>
+</div>
+
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg";
+const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svg(vb,label){const s=el("svg",{viewBox:vb,role:"img","aria-label":label});return s;}
+function layout(words,W,gap){const ws=words.map(w=>w.length*10.6+22);const total=ws.reduce((a,b)=>a+b,0)+gap*(words.length-1);let x=(W-total)/2;return ws.map(w=>{const o={x,w,c:x+w/2};x+=w+gap;return o;});}
+function token(g,word,p,y,cls){const t=el("g",{class:"tok "+(cls||"")},g);el("rect",{x:p.x,y:y-18,width:p.w,height:36,rx:7},t);const tx=el("text",{x:p.c,y:y+6,"text-anchor":"middle"},t);tx.textContent=word;return t;}
+function arcPath(x1,x2,y){const h=26+Math.abs(x2-x1)*0.38;return `M${x1} ${y} Q${(x1+x2)/2} ${y-h} ${x2} ${y}`;}
+
+const S_A=["o","gato","subiu","no","telhado","porque","ele","estava","assustado"];
+const S_B=["o","gato","subiu","no","telhado","porque","ele","era","alto"];
+const W_A=[.03,.50,.06,.02,.10,.06,.09,.05,.09];
+const W_B=[.03,.12,.04,.02,.55,.06,.08,.03,.07];
+function generic(n,q){const w=Array(n).fill(0);w[q]=.3;if(q>0)w[q-1]=.2;if(q<n-1)w[q+1]=.2;const rest=1-w.reduce((a,b)=>a+b,0);const free=n-1-(q>0)-(q<n-1);for(let i=0;i<n;i++)if(!w[i])w[i]=rest/free;return w;}
+
+let cleanup=null;
+const canvas=document.getElementById("canvas"), caption=document.getElementById("caption");
+
+/* ---------- 1. Leitura em fila vs. tudo de uma vez ---------- */
+function scene1(){
+  const s=svg("0 0 800 300","Comparação entre leitura sequencial da rede recorrente e leitura simultânea do Transformer");
+  const words=S_A, P=layout(words,800,8);
+  el("text",{x:0,y:22,class:"lbl"},s).textContent="REDE RECORRENTE · UMA PALAVRA POR PASSO";
+  const gR=el("g",{},s); const rTok=words.map((w,i)=>token(gR,w,P[i],70));
+  const mem=el("text",{x:0,y:120,class:"small"},s);
+  el("text",{x:0,y:172,class:"lbl"},s).textContent="TRANSFORMER · TODAS AS PALAVRAS AO MESMO TEMPO";
+  const gL=el("g",{},s); const gT=el("g",{},s); const tTok=words.map((w,i)=>token(gT,w,P[i],250));
+  const cnt=el("text",{x:800,y:120,class:"num","text-anchor":"end"},s);
+  const cnt2=el("text",{x:800,y:172,class:"num","text-anchor":"end"},s);
+  canvas.replaceChildren(s);
+  let step=0, timer=null;
+  function tick(){
+    rTok.forEach((t,i)=>{const r=t.querySelector("rect");
+      if(i===step){r.style.fill="var(--q)";r.style.fillOpacity=.35;r.style.stroke="var(--q)";}
+      else if(i<step){r.style.fill="var(--q)";r.style.fillOpacity=Math.max(.04,.3*Math.pow(.62,step-i));r.style.stroke="var(--line)";}
+      else{r.style.fill="";r.style.fillOpacity="";r.style.stroke="";}});
+    mem.textContent= step===0? "memória: começa vazia" : `memória: o começo da frase vai se apagando (“${words[0]}” já quase sumiu)`;
+    cnt.textContent=`passo ${Math.min(step+1,words.length)} de ${words.length}`;
+    gL.replaceChildren();
+    const lit = step===words.length-1 || RM;
+    tTok.forEach(t=>{const r=t.querySelector("rect");r.style.fill=lit?"var(--accent)":"";r.style.fillOpacity=lit?.22:"";});
+    if(lit){for(let i=0;i<words.length;i++)for(let j=i+1;j<words.length;j++)el("path",{d:arcPath(P[i].c,P[j].c,232),class:"link",opacity:.35},gL);}
+    cnt2.textContent= lit? "1 passo, em paralelo" : "aguardando…";
+    step=(step+1)%(words.length+2);
+    if(step>words.length) step=0;
+  }
+  tick(); if(!RM) timer=setInterval(tick,750);
+  caption.innerHTML=`<h2>O problema: ler em fila</h2>
+  <p>As redes recorrentes liam a frase como quem lê em voz alta, uma palavra por passo, guardando um resumo do que veio antes. Isso impede o treino em paralelo, e o começo de frases longas se perde na memória.</p>
+  <p>O Transformer descarta a fila: todas as palavras entram juntas e cada uma pode se relacionar com todas as outras num único passo.</p>
+  <p class="note">No artigo: Introdução. Os autores apontam a natureza sequencial das redes recorrentes como o obstáculo à paralelização.</p>`;
+  return ()=>clearInterval(timer);
+}
+
+/* ---------- 2. Autoatenção ---------- */
+function scene2(){
+  let variant="A", q=6;
+  const wrap=document.createElement("div"); wrap.style.display="grid"; wrap.style.gap="10px";
+  const ctr=document.createElement("div"); ctr.className="controls";
+  ctr.innerHTML=`<button class="btn" type="button" id="vA" aria-pressed="true">…ele estava assustado</button><button class="btn" type="button" id="vB" aria-pressed="false">…ele era alto</button>`;
+  const host=document.createElement("div");
+  wrap.append(ctr,host); canvas.replaceChildren(wrap);
+  function draw(){
+    const words=variant==="A"?S_A:S_B; const P=layout(words,800,8);
+    const W = q===6 ? (variant==="A"?W_A:W_B) : generic(words.length,q);
+    const s=svg("0 0 800 300",`Pesos de atenção da palavra ${words[q]}`);
+    el("text",{x:0,y:20,class:"lbl"},s).textContent=`PARA ONDE “${words[q].toUpperCase()}” OLHA`;
+    const gA=el("g",{},s), gT=el("g",{},s);
+    const top=W.map((w,i)=>[w,i]).filter(p=>p[1]!==q).sort((a,b)=>b[0]-a[0]).slice(0,2).map(p=>p[1]);
+    W.forEach((w,j)=>{ if(j===q) return;
+      const a=el("path",{d:arcPath(P[q].c,P[j].c,252),class:"arc"},gA);
+      a.style.strokeWidth=0.5; a.style.opacity=0;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{a.style.strokeWidth=1+w*26;a.style.opacity=.25+w*1.4;}));
+      if(top.includes(j)){const h=26+Math.abs(P[j].c-P[q].c)*0.38;const t=el("text",{x:(P[q].c+P[j].c)/2,y:252-h/2-8,"text-anchor":"middle",class:"num"},gA);t.textContent=Math.round(w*100)+"%";}
+    });
+    words.forEach((w,i)=>{const t=token(gT,w,P[i],270,"click"+(i===q?" src":""));
+      t.querySelector("rect").style.fill= i===q? "" : "var(--heat)";
+      t.querySelector("rect").style.fillOpacity= i===q? "" : Math.min(.9,W[i]*1.6);
+      t.setAttribute("tabindex","0"); t.setAttribute("role","button"); t.setAttribute("aria-label","Ver atenção de "+w);
+      const go=()=>{q=i;draw();}; t.addEventListener("click",go); t.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+    });
+    host.replaceChildren(s);
+  }
+  ctr.querySelector("#vA").onclick=()=>{variant="A";q=6;sync();};
+  ctr.querySelector("#vB").onclick=()=>{variant="B";q=6;sync();};
+  function sync(){ctr.querySelector("#vA").setAttribute("aria-pressed",variant==="A");ctr.querySelector("#vB").setAttribute("aria-pressed",variant==="B");draw();}
+  draw();
+  caption.innerHTML=`<h2>Autoatenção: cada palavra consulta as outras</h2>
+  <p>A espessura do arco mostra quanto “ele” presta atenção em cada palavra. Com “assustado”, o peso vai para <strong>gato</strong>. Troque o fim da frase para “era alto” e o peso migra para <strong>telhado</strong>.</p>
+  <p>Toque em qualquer palavra para ver para onde ela olha.</p>
+  <p class="note">No artigo: seção 2, que define a autoatenção como um mecanismo que relaciona posições diferentes de uma mesma sequência para representá-la.</p>`;
+}
+
+/* ---------- 3. Consulta, chave, valor ---------- */
+function scene3(){
+  const words=S_A, raw=[2,30,6,1,16,7,12,5,13], dk=64, sq=8;
+  const scaled=raw.map(v=>v/sq); const ex=scaled.map(Math.exp); const sum=ex.reduce((a,b)=>a+b,0); const soft=ex.map(e=>e/sum);
+  let st=0;
+  const steps=[
+    {t:"1. A pergunta de “ele”", p:"Cada palavra gera três vetores: a <strong>consulta</strong> (o que eu procuro?), a <strong>chave</strong> (do que eu trato?) e o <strong>valor</strong> (o que eu tenho para oferecer). Aqui seguimos a consulta de “ele”."},
+    {t:"2. Comparar com todas as chaves", p:"A consulta de “ele” é multiplicada pela chave de cada palavra (produto escalar). Quanto maior o número, mais as duas combinam."},
+    {t:"3. Dividir pela raiz de dₖ", p:`Os números são divididos por √${dk} = ${sq}. Sem isso, “gato” ficaria com cerca de 100% no passo seguinte, e o softmax entraria numa região de <strong>gradientes minúsculos</strong>: o mesmo problema de aprendizado que você estudou na retropropagação.`},
+    {t:"4. Softmax: virar porcentagens", p:"O softmax transforma os números em pesos que somam 100%. Agora “gato” recebe a maior fatia, e “telhado” um pouco."},
+    {t:"5. Misturar os valores", p:"A nova representação de “ele” é uma mistura dos valores de todas as palavras, na proporção dos pesos. Na prática, “ele” passa a carregar informação de “gato”."}
+  ];
+  const wrap=document.createElement("div"); wrap.style.display="grid"; wrap.style.gap="10px";
+  const host=document.createElement("div");
+  const ctr=document.createElement("div"); ctr.className="controls";
+  ctr.innerHTML=`<button class="btn" type="button" id="b3">← Passo</button><button class="btn primary" type="button" id="n3">Próximo passo →</button>`;
+  wrap.append(host,ctr); canvas.replaceChildren(wrap);
+  const s=svg("0 0 800 440","Cálculo da atenção por produto escalar escalonado para a palavra ele");
+  host.append(s);
+  const qT=el("text",{x:0,y:22,class:"lbl"},s); qT.textContent="CONSULTA DE “ELE” × CHAVE DE CADA PALAVRA";
+  const rows=words.map((w,i)=>{const y=52+i*38; const g=el("g",{},s);
+    const t=el("text",{x:110,y:y+5,"text-anchor":"end",class:"num"},g); t.textContent=w;
+    el("rect",{x:124,y:y-11,width:560,height:22,rx:4,class:"track"},g);
+    const b=el("rect",{x:124,y:y-11,width:0,height:22,rx:4,class:"bar"},g);
+    const v=el("text",{x:800,y:y+5,"text-anchor":"end",class:"num"},g);
+    return {b,v};});
+  const mixY=52+9*38+8;
+  const mixL=el("text",{x:0,y:mixY+5,class:"lbl"},s);
+  const mixG=el("g",{},s);
+  function render(){
+    const d=steps[st];
+    rows.forEach((r,i)=>{let w=0,txt="";
+      if(st===0){w=0;txt="";}
+      else if(st===1){w=raw[i]/30;txt=raw[i].toFixed(0);}
+      else if(st===2){w=scaled[i]/(30/sq)*.999;txt=scaled[i].toFixed(2);}
+      else {w=soft[i]/Math.max(...soft);txt=(soft[i]*100).toFixed(0)+"%";}
+      r.b.setAttribute("class", st<=2?"bar q":"bar");
+      r.b.setAttribute("width", Math.max(0,560*w)); r.v.textContent=txt;});
+    mixG.replaceChildren(); mixL.textContent="";
+    if(st===4){ mixL.textContent="NOVO “ELE”"; let x=124; const order=soft.map((w,i)=>[w,i]).sort((a,b)=>b[0]-a[0]);
+      order.forEach(([w,i],k)=>{const wd=560*w; const r=el("rect",{x,y:mixY-11,width:wd,height:24,rx:2},mixG);
+        r.style.fill="var(--heat)"; r.style.fillOpacity=Math.max(.15,1-k*.14); r.setAttribute("stroke","var(--surface)");
+        if(wd>46){const t=el("text",{x:x+wd/2,y:mixY+5,"text-anchor":"middle",class:"num"},mixG);t.textContent=words[i];t.style.fill="var(--surface)";}
+        x+=wd;}); }
+    caption.innerHTML=`<h2>${d.t}</h2><p>${d.p}</p>
+    <p class="note">No artigo: seção 3.2.1, fórmula (1). Em palavras: comparar, dividir por √dₖ, aplicar softmax e misturar os valores.</p>
+    <p class="cite">Números ilustrativos. dₖ = 64 é o valor usado no modelo base do artigo.</p>`;
+    ctr.querySelector("#b3").disabled=st===0; ctr.querySelector("#n3").disabled=st===steps.length-1;
+  }
+  ctr.querySelector("#b3").onclick=()=>{if(st>0){st--;render();}};
+  ctr.querySelector("#n3").onclick=()=>{if(st<steps.length-1){st++;render();}};
+  render();
+}
+
+/* ---------- 4. Várias cabeças ---------- */
+function scene4(){
+  const words=S_A, q=6;
+  const heads=[
+    {n:"Cabeça 1",d:"a quem “ele” se refere",w:{1:.7,4:.15}},
+    {n:"Cabeça 2",d:"palavras vizinhas",w:{5:.45,7:.45}},
+    {n:"Cabeça 3",d:"o que acontece com ele",w:{2:.35,8:.55}}
+  ];
+  const wrap=document.createElement("div"); wrap.style.display="grid"; wrap.style.gap="12px";
+  const grid=document.createElement("div"); grid.className="heads";
+  heads.forEach((h,k)=>{
+    const card=document.createElement("div"); card.className="head";
+    card.innerHTML=`<b>${h.n}</b><div>${h.d}</div>`;
+    const P=layout(words,800,8); const s=svg("0 0 800 250",h.n+": "+h.d);
+    const gA=el("g",{},s), gT=el("g",{},s);
+    Object.entries(h.w).forEach(([j,w])=>{j=+j; const a=el("path",{d:arcPath(P[q].c,P[j].c,205),class:"arc draw"},gA);
+      a.style.strokeWidth=2+w*24; a.style.opacity=.85;
+      requestAnimationFrame(()=>{const L=a.getTotalLength();a.style.setProperty("--len",L);a.style.animationDelay=(k*0.6)+"s";});});
+    words.forEach((w,i)=>{const t=token(gT,w,P[i],222,i===q?"src":""); if(h.w[i]){const r=t.querySelector("rect");r.style.fill="var(--heat)";r.style.fillOpacity=h.w[i];}});
+    card.append(s); grid.append(card);
+  });
+  const merge=svg("0 0 800 90","As três cabeças são combinadas");
+  [0,1,2].forEach(i=>{const x=150+i*170; el("rect",{x,y:8,width:130,height:26,rx:5,class:"track"},merge);
+    const t=el("text",{x:x+65,y:26,"text-anchor":"middle",class:"num"},merge); t.textContent="saída "+(i+1);
+    el("path",{d:`M${x+65} 36 L400 60`,class:"flow"},merge);});
+  const g=el("g",{class:"box hl"},merge); el("rect",{x:270,y:60,width:260,height:28,rx:6},g);
+  const tt=el("text",{x:400,y:79,"text-anchor":"middle"},g); tt.textContent="juntar e projetar";
+  wrap.append(grid,merge); canvas.replaceChildren(wrap);
+  caption.innerHTML=`<h2>Várias cabeças, vários olhares</h2>
+  <p>O cálculo da etapa anterior roda várias vezes em paralelo, cada vez com consultas, chaves e valores diferentes. Cada “cabeça” aprende a reparar num tipo de relação.</p>
+  <p>No fim, as saídas de todas as cabeças são juntadas e projetadas de volta numa única representação.</p>
+  <p class="note">No artigo: seção 3.2.2. O modelo base usa 8 cabeças. As especialidades mostradas aqui são ilustrativas: ninguém programa o que cada cabeça faz, elas aprendem no treino.</p>`;
+}
+
+/* ---------- 5. O bloco empilhado ---------- */
+function scene5(){
+  const s=svg("0 0 560 600","Bloco do codificador do Transformer com conexões residuais");
+  const X=150, Wd=260;
+  const boxes=[
+    {y:520,t:"Palavras como números"},
+    {y:450,t:"+ posição de cada palavra"},
+    {y:350,t:"Atenção de várias cabeças",hl:1},
+    {y:285,t:"Somar e normalizar"},
+    {y:185,t:"Rede feed-forward",hl:1},
+    {y:120,t:"Somar e normalizar"}
+  ];
+  el("path",{d:`M${X+Wd/2} 520 L${X+Wd/2} 60`,class:"flow",id:"mainp"},s);
+  const r1=el("path",{d:`M${X+Wd/2} 410 C${X+Wd+90} 410, ${X+Wd+90} 300, ${X+Wd} 300`,class:"res"},s);
+  const r2=el("path",{d:`M${X+Wd/2} 255 C${X+Wd+90} 255, ${X+Wd+90} 135, ${X+Wd} 135`,class:"res"},s);
+  boxes.forEach(b=>{const g=el("g",{class:"box"+(b.hl?" hl":"")},s); el("rect",{x:X,y:b.y-20,width:Wd,height:40,rx:8},g);
+    const t=el("text",{x:X+Wd/2,y:b.y+5,"text-anchor":"middle"},g); t.textContent=b.t;});
+  const rl=el("text",{x:X+Wd+68,y:360,class:"small"},s); rl.textContent="atalho";
+  const rl2=el("text",{x:X+Wd+68,y:376,class:"small"},s); rl2.textContent="residual";
+  const rl3=el("text",{x:X+Wd+68,y:200,class:"small"},s); rl3.textContent="atalho residual";
+  el("path",{d:`M${X-28} 330 L${X-40} 330 L${X-40} 100 L${X-28} 100`,class:"flow"},s);
+  const six=el("text",{x:X-52,y:220,"text-anchor":"end",class:"num"},s); six.textContent="×6";
+  const sixb=el("text",{x:X-52,y:238,"text-anchor":"end",class:"small"},s); sixb.textContent="camadas";
+  const outT=el("text",{x:X+Wd/2,y:44,"text-anchor":"middle",class:"lbl"},s); outT.textContent="PARA A PRÓXIMA CAMADA";
+  const main=s.querySelector("#mainp");
+  const d0=el("circle",{r:7,class:"dot"},s), d1=el("circle",{r:6,class:"dot r"},s), d2=el("circle",{r:6,class:"dot r"},s);
+  canvas.replaceChildren(s);
+  let raf=0, t0=performance.now();
+  function place(c,p,f){const L=p.getTotalLength(),pt=p.getPointAtLength(L*f);c.setAttribute("cx",pt.x);c.setAttribute("cy",pt.y);}
+  function frame(now){const f=((now-t0)/4200)%1; place(d0,main,f);
+    const f1=Math.min(1,Math.max(0,(f-0.24)/0.22)), f2=Math.min(1,Math.max(0,(f-0.57)/0.22));
+    place(d1,r1,f1); d1.style.opacity=(f>0.24&&f<0.48)?1:0; place(d2,r2,f2); d2.style.opacity=(f>0.57&&f<0.81)?1:0;
+    raf=requestAnimationFrame(frame);}
+  if(RM){place(d0,main,.5);d1.style.opacity=0;d2.style.opacity=0;} else raf=requestAnimationFrame(frame);
+  caption.innerHTML=`<h2>O bloco que se repete</h2>
+  <p>Cada camada tem duas partes: a atenção e uma pequena rede tradicional. Em volta de cada uma, um <strong>atalho residual</strong> (laranja) soma a entrada à saída, e depois vem a normalização. É o “Add &amp; Norm” do diagrama do artigo.</p>
+  <p>O bloco é empilhado 6 vezes no modelo original; hoje, dezenas. Tudo é treinado por retropropagação.</p>
+  <p class="note">No artigo: seção 3.1. A normalização de camada vem de Ba, Kiros e <strong>Hinton</strong> (2016), a referência [1] do artigo, outra herança de Hinton no Transformer.</p>`;
+  return ()=>cancelAnimationFrame(raf);
+}
+
+const scenes=[
+  {n:"Ler em fila",f:scene1},{n:"Autoatenção",f:scene2},{n:"Consulta, chave, valor",f:scene3},
+  {n:"Várias cabeças",f:scene4},{n:"O bloco empilhado",f:scene5}];
+const nav=document.getElementById("steps"); let cur=0;
+scenes.forEach((sc,i)=>{const b=document.createElement("button");b.type="button";b.innerHTML=`<span>${i+1}</span>${sc.n}`;b.onclick=()=>go(i);nav.append(b);});
+function go(i){ if(cleanup){cleanup();cleanup=null;} cur=i;
+  [...nav.children].forEach((b,k)=>b.toggleAttribute("aria-current",false)||(k===i&&b.setAttribute("aria-current","step")));
+  [...nav.children].forEach((b,k)=>{if(k===i)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");});
+  cleanup=scenes[i].f()||null;
+  document.getElementById("prev").disabled=i===0; document.getElementById("next").disabled=i===scenes.length-1;
+  try{history.replaceState(null,"","#etapa-"+(i+1));}catch(e){}
+}
+document.getElementById("prev").onclick=()=>cur>0&&go(cur-1);
+document.getElementById("next").onclick=()=>cur<scenes.length-1&&go(cur+1);
+const m=/^#etapa-(\d)$/.exec(location.hash); go(m? Math.min(scenes.length-1,Math.max(0,+m[1]-1)) : 0);
+window.addEventListener("hashchange",()=>{const mm=/^#etapa-(\d)$/.exec(location.hash); if(mm&&+mm[1]-1!==cur) go(+mm[1]-1);});
+})();
+</script>
+
+</body></html>

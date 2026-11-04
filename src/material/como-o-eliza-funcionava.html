@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como o ELIZA funcionava</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3efe6; --paper2:#ebe5d8; --card:#faf7f1; --ink:#1d1b18; --muted:#6b645a; --line:#d6cebe;
+  --accent:#c2410c; --accent-soft:#f6dccd;
+  --s1:#3b6ea8; --s2:#3f7d4e; --s3:#7a4f9a; --s4:#b26b12; --s5:#0f766e;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:44px 22px 72px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(42px,6.5vw,68px);line-height:1;margin:10px 0 16px;letter-spacing:-.01em}
+h1 em{color:var(--accent)}
+h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(28px,4vw,36px);line-height:1.1;margin:0 0 14px}
+.lede{max-width:700px;font-size:17px;color:#3a362f;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:500}
+
+/* input bar */
+.inputs{margin-top:36px;display:flex;flex-direction:column;gap:12px}
+.examples{display:flex;flex-wrap:wrap;gap:8px}
+.ex{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;transition:all .15s}
+.ex:hover{border-color:var(--ink)}
+.ex.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+form{display:flex;gap:8px}
+form input{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+form input:focus{outline:2px solid var(--ink);outline-offset:1px}
+.btn{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+
+/* pipeline */
+.machine{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.pipe{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--line)}
+.pipe button{font:inherit;background:transparent;border:0;border-right:1px solid var(--line);padding:12px 6px 11px;cursor:pointer;color:var(--muted);text-align:center;position:relative}
+.pipe button:last-child{border-right:0}
+.pipe .n{display:block;font-family:var(--mono);font-size:11px}
+.pipe .l{display:block;font-size:12.5px;font-weight:500;line-height:1.25}
+.pipe button.done{color:var(--ink)}
+.pipe button.cur{color:var(--accent);background:var(--accent-soft)}
+.pipe button.cur::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--accent)}
+.stage{min-height:330px;padding:30px 28px;display:flex;flex-direction:column;justify-content:center;gap:20px}
+.caption{border-top:1px solid var(--line);padding:16px 28px;display:flex;gap:20px;align-items:center;justify-content:space-between;background:var(--paper2)}
+.caption p{margin:0;font-size:15px;max-width:640px}
+.caption b{font-weight:600}
+.ctrl{display:flex;gap:6px;flex-shrink:0}
+
+/* stage atoms */
+.label{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.quote{font-family:var(--mono);font-size:clamp(16px,2.4vw,21px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.w{position:relative;font-family:var(--mono);font-size:15px;padding:7px 11px;border:1px solid var(--line);background:#fff;border-radius:5px;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.w.scan{border-color:var(--ink);transform:translateY(-3px);box-shadow:0 3px 0 var(--ink)}
+.w.kw{background:var(--accent);border-color:var(--accent);color:#fff}
+.w.dim{opacity:.45}
+.badge{position:absolute;top:-10px;right:-8px;font-family:var(--mono);font-size:10px;background:var(--ink);color:#fff;padding:1px 5px;border-radius:3px;white-space:nowrap}
+.arrow{font-family:var(--mono);color:var(--muted);font-size:13px}
+.anim{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pop{animation:pop .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pop{0%{opacity:0;transform:scale(.85)}60%{transform:scale(1.04)}100%{opacity:1;transform:none}}
+
+.rank-list{display:flex;flex-direction:column;gap:8px;max-width:560px}
+.rank-row{display:grid;grid-template-columns:120px 1fr 64px;gap:12px;align-items:center;font-family:var(--mono);font-size:14px}
+.bar{height:12px;background:var(--paper2);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--muted);border-radius:3px;transform-origin:left;animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rank-row.win{color:var(--accent);font-weight:600}
+.rank-row.win .bar i{background:var(--accent)}
+.rank-row.lose{opacity:.5}
+.tag{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:#fff;padding:2px 6px;border-radius:3px;justify-self:start}
+
+.rule{font-family:var(--mono);font-size:clamp(15px,2.2vw,19px);background:var(--ink);color:#f3efe6;padding:12px 16px;border-radius:8px;display:inline-block;align-self:flex-start}
+.rule .k{color:#ffb38a}
+.segs{display:flex;flex-wrap:wrap;gap:14px 10px;align-items:flex-end}
+.seg{display:flex;flex-direction:column;align-items:center;gap:6px}
+.seg .box{font-family:var(--mono);font-size:15px;padding:6px 10px;background:#fff;border:1px solid var(--line);border-bottom:4px solid var(--c);border-radius:5px;min-width:34px;text-align:center}
+.seg .box.empty{color:var(--muted)}
+.num{font-family:var(--mono);font-size:11.5px;font-weight:600;color:#fff;background:var(--c);width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+
+.swaps{display:flex;flex-direction:column;gap:14px}
+.swaprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw{font-family:var(--mono);font-size:15px;display:inline-flex;flex-direction:column;align-items:center;padding:4px 8px;border-radius:5px;background:#fff;border:1px solid var(--line);min-width:30px}
+.sw .old{text-decoration:line-through;color:var(--muted);font-size:12.5px;animation:rise .4s both}
+.sw .new{color:var(--accent);font-weight:600;animation:pop .5s both}
+.sw.same{color:var(--ink)}
+
+.tpl{font-family:var(--mono);font-size:clamp(15px,2.2vw,19px);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tpl .lit{padding:3px 0}
+.slot{font-family:var(--mono);padding:3px 9px;border-radius:5px;color:#fff;background:var(--c)}
+.filled{font-family:var(--mono);font-size:clamp(15px,2.2vw,19px);line-height:1.9}
+.filled .fx{color:var(--c);border-bottom:3px solid var(--c);padding:0 2px;animation:rise .5s both}
+
+.tty{background:#1d1b18;color:#efe6d2;border-radius:10px;padding:20px 22px;font-family:var(--mono);font-size:clamp(14px,2vw,17px);line-height:1.8;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.tty .you{color:#a59d8e}
+.tty .eliza{color:#ffb38a}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:#ffb38a;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.note{font-size:14px;color:var(--muted);margin:0}
+
+/* sections below */
+section{margin-top:64px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3{margin:0 0 8px;font-size:16px;font-weight:600}
+.card p{margin:0;font-size:14.5px;color:#3a362f}
+.card .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--paper2)}
+td:first-child{font-weight:600;width:22%}
+tr:last-child td{border-bottom:0}
+.foot{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.foot a{color:var(--ink)}
+
+@media (max-width:760px){
+  .pipe .l{font-size:0}
+  .pipe button{padding:10px 2px}
+  .pipe .n{font-size:13px}
+  .stage{padding:24px 18px;min-height:360px}
+  .caption{flex-direction:column;align-items:stretch;padding:16px 18px}
+  .ctrl{justify-content:space-between}
+  .cards{grid-template-columns:1fr}
+  .rank-row{grid-template-columns:96px 1fr 56px}
+  td:first-child{width:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">MIT · 1964–1966 · Joseph Weizenbaum</div>
+    <h1>Como o <em>ELIZA</em> funcionava</h1>
+    <p class="lede">O primeiro chatbot famoso não entendia nada do que lia. Ele procurava palavras-chave, cortava a frase com um molde e devolvia os pedaços com os pronomes trocados. Escolha uma frase e veja as sete etapas dessa engrenagem.</p>
+    <div class="meta"><span><b>Linguagem</b> MAD-SLIP</span><span><b>Máquina</b> IBM 7094 (CTSS)</span><span><b>Script famoso</b> DOCTOR, o “terapeuta”</span></div>
+  </header>
+
+  <div class="inputs">
+    <div class="examples" id="examples"></div>
+    <form id="form" autocomplete="off">
+      <input id="txt" placeholder="Ou escreva sua própria frase para o ELIZA…" maxlength="120">
+      <button class="btn" type="submit">Processar</button>
+    </form>
+  </div>
+
+  <div class="machine">
+    <div class="pipe" id="pipe"></div>
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <div class="caption">
+      <p id="cap"></p>
+      <div class="ctrl">
+        <button class="btn ghost" id="prev" aria-label="Etapa anterior">◀</button>
+        <button class="btn ghost" id="play">▶ Reproduzir</button>
+        <button class="btn" id="next" aria-label="Próxima etapa">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Por trás da ilusão</h2>
+    <div class="cards">
+      <div class="card"><span class="k">O script</span><h3>DOCTOR, o terapeuta rogeriano</h3><p>ELIZA era só o motor: o conteúdo vinha de um <i>script</i> com palavras-chave e regras. O DOCTOR imitava um psicoterapeuta rogeriano, que devolve perguntas ao paciente. Para esse papel, não saber nada sobre o mundo não atrapalha.</p></div>
+      <div class="card"><span class="k">A memória</span><h3>Guardar o “minha/meu”</h3><p>Quando o usuário falava de algo “seu” (MY, no original), ELIZA guardava uma versão transformada da frase. Mais tarde, se não achasse palavra-chave, podia retomá-la (“Antes você disse que sua mãe…”) e parecer atento.</p></div>
+      <div class="card"><span class="k">O efeito ELIZA</span><h3>Quando a gente completa o resto</h3><p>Weizenbaum se assustou com o envolvimento das pessoas. Ele conta que sua secretária pediu para ficar a sós com o programa. Transformou o susto em crítica no livro <i>Computer Power and Human Reason</i> (1976). Hoje o nome designa a tendência de atribuir compreensão a quem só manipula símbolos.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>ELIZA × um LLM atual</h2>
+    <table>
+      <thead><tr><th></th><th>ELIZA (1966)</th><th>LLM (hoje)</th></tr></thead>
+      <tbody>
+        <tr><td>Unidade</td><td>Palavras inteiras, como cadeias de letras</td><td>Tokens de um vocabulário fixo (palavras e pedaços de palavras)</td></tr>
+        <tr><td>Representação</td><td>Nenhuma: texto puro, comparado letra a letra</td><td>Vetores (<i>embeddings</i>) reescritos camada após camada</td></tr>
+        <tr><td>Conhecimento</td><td>Regras escritas à mão no script</td><td>Padrões aprendidos de enormes volumes de texto</td></tr>
+        <tr><td>Escolha da resposta</td><td>A primeira regra que casa com a frase</td><td>Probabilidade (0 a 1) para cada token do vocabulário</td></tr>
+        <tr><td>Contexto</td><td>A frase atual, mais uma memória simples</td><td>A conversa inteira, via atenção</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="foot">
+    <p>Simplificação didática: as regras foram traduzidas e adaptadas para o português, e a troca de pronomes aparece numa etapa própria para ficar visível. No original, em inglês, a substituição acontecia já durante a varredura, e as regras eram escritas na forma trocada. Cada palavra-chave também tinha várias respostas, usadas em rodízio, o que você vê ao processar a mesma frase de novo.</p>
+    <p>Fonte: Weizenbaum, J. (1966). <a href="https://dl.acm.org/doi/10.1145/365153.365168">ELIZA — A Computer Program for the Study of Natural Language Communication Between Man and Machine</a>. <i>Communications of the ACM</i>, 9(1), 36–45. · Weizenbaum, J. (1976). <i>Computer Power and Human Reason</i>. W. H. Freeman.</p>
+  </div>
+</div>
+
+<script>
+/* ---------- O "script" (versão didática do DOCTOR) ---------- */
+const FAM=['mãe','pai','irmã','irmão','filho','filha','família','marido','esposa','namorado','namorada'];
+const POSS=['minha','meu'];
+const RULES=[
+  {words:['computador','computadores','máquina','máquinas'],rank:6,decomps:[{pat:['0'],re:['Computadores preocupam você?','Por que você menciona computadores?']}]},
+  {words:FAM,rank:5,decomps:[{pat:['0',POSS,FAM,'0'],re:['Por que você diz que {2s} {3} {4s}?','Conte-me mais sobre {2s} {3}.']},{pat:['0'],re:['Fale mais sobre a sua família.']}]},
+  {words:['sonho','sonhei','sonhos'],rank:4,decomps:[{pat:['0'],re:['O que esse sonho sugere para você?']}]},
+  {words:['estou'],rank:3,decomps:[{pat:['0','eu','estou','0'],re:['Sinto muito que você esteja {4s}.','Há quanto tempo você está {4s}?']},{pat:['0','estou','0'],re:['Por que você está {3s}?']}]},
+  {words:['sou'],rank:3,decomps:[{pat:['0','eu','sou','0'],re:['Por que você diz que é {4s}?']},{pat:['0'],re:['Fale mais sobre isso.']}]},
+  {words:['acho','penso'],rank:2,decomps:[{pat:['0',['acho','penso'],'que','0'],re:['Você realmente pensa que {4s}?']},{pat:['0'],re:['Você não parece ter certeza.']}]},
+  {words:['você'],rank:2,decomps:[{pat:['0'],re:['Estamos falando de você, não de mim.']}]},
+  {words:['sempre'],rank:1,decomps:[{pat:['0'],re:['Você consegue pensar em um exemplo específico?']}]},
+  {words:['desculpe','desculpa'],rank:0,decomps:[{pat:['0'],re:['Por favor, não peça desculpas.']}]},
+  {words:['porque'],rank:0,decomps:[{pat:['0'],re:['Essa é a verdadeira razão?']}]},
+  {words:['sim'],rank:0,decomps:[{pat:['0'],re:['Você parece bem seguro.']}]},
+  {words:['não'],rank:0,decomps:[{pat:['0'],re:['Você está dizendo não só para ser negativo?']}]},
+];
+const FALLBACK=['Por favor, continue.','Entendo. Fale mais.','O que isso sugere para você?'];
+const SWAP={eu:'você',mim:'você',comigo:'com você',meu:'seu',minha:'sua',meus:'seus',minhas:'suas',estou:'está',sou:'é'};
+const EXAMPLES=['Eu acho que minha mãe não gosta de mim.','Eu estou triste a maior parte do tempo.','Os homens são sempre iguais.','Você é só uma máquina.','O dia hoje está bonito.'];
+const COLORS=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)'];
+
+/* ---------- O motor ---------- */
+const tokenize=s=>s.toLowerCase().replace(/[.,!?;:"“”()«»…¿¡—–-]/g,' ').split(/\s+/).filter(Boolean);
+function matchPat(pat,words){
+  function rec(pi,wi,acc){
+    if(pi===pat.length) return wi===words.length?acc:null;
+    const p=pat[pi];
+    if(p==='0'){
+      for(let k=0;k<=words.length-wi;k++){const r=rec(pi+1,wi+k,[...acc,words.slice(wi,wi+k)]);if(r)return r;}
+      return null;
+    }
+    if(wi>=words.length) return null;
+    const ok=Array.isArray(p)?p.includes(words[wi]):p===words[wi];
+    return ok?rec(pi+1,wi+1,[...acc,[words[wi]]]):null;
+  }
+  return rec(0,0,[]);
+}
+const counters=new Map();
+function nextIdx(key,len){const c=counters.get(key)||0;counters.set(key,c+1);return c%len;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function run(text,cycle){
+  const words=tokenize(text);
+  const found=[],seen=new Set();
+  words.forEach((w,i)=>{const r=RULES.find(r=>r.words.includes(w));if(r){found.push({i,w,rank:r.rank,rule:r,dup:seen.has(r)});seen.add(r);}});
+  const ranked=found.filter(f=>!f.dup).sort((a,b)=>b.rank-a.rank);
+  if(!ranked.length){
+    const k=cycle?nextIdx('fb',FALLBACK.length):0;
+    return {text,words,found,ranked,fallback:true,fbIndex:k,response:FALLBACK[k]};
+  }
+  const top=ranked[0];
+  let decomp,segs;
+  for(const d of top.rule.decomps){const s=matchPat(d.pat,words);if(s){decomp=d;segs=s;break;}}
+  const k=cycle?nextIdx(decomp,decomp.re.length):0;
+  const template=decomp.re[k];
+  const swaps={},used=[];
+  template.replace(/\{(\d+)(s?)\}/g,(m,n,s)=>{used.push(+n);if(s)swaps[+n]=true;return m;});
+  const swapped=segs.map((seg,i)=>swaps[i+1]?seg.map(w=>SWAP[w]??w):seg);
+  let resp=template.replace(/\{(\d+)s?\}/g,(m,n)=>swapped[n-1].join(' ')).replace(/\s+/g,' ').replace(/\s+([?.!,])/g,'$1').trim();
+  resp=resp.charAt(0).toUpperCase()+resp.slice(1);
+  return {text,words,found,ranked,top,decomp,segs,swapped,swaps,used,template,response:resp};
+}
+
+/* ---------- Visualização ---------- */
+const STEPS=[
+  {l:'Entrada'},{l:'Varredura'},{l:'Prioridade'},{l:'Decomposição'},{l:'Pronomes'},{l:'Remontagem'},{l:'Resposta'}
+];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D=ms=>reduce?0:ms;
+let T=null,step=0,timers=[],playing=false,playTimer=null;
+const $=id=>document.getElementById(id);
+const stage=$('stage'),cap=$('cap');
+function later(fn,ms){timers.push(setTimeout(fn,D(ms)));}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+const patStr=p=>p==='0'?'0':Array.isArray(p)?(p.length>3?p.slice(0,2).join('|')+'|…':p.join('|')).toUpperCase():p.toUpperCase();
+
+function chipsHTML(extra=()=>''){
+  return `<div class="chips">${T.words.map((w,i)=>`<span class="w anim" data-i="${i}" style="animation-delay:${D(i*70)}ms">${esc(w)}${extra(i)}</span>`).join('')}</div>`;
+}
+
+const RENDER=[
+  // 1 Entrada
+  ()=>{
+    stage.innerHTML=`<div class="label anim">Frase digitada</div>
+      <div class="quote anim">“${esc(T.text)}”</div>
+      <div class="arrow anim" style="animation-delay:${D(300)}ms">↓ minúsculas, sem pontuação, separada por espaços</div>
+      ${chipsHTML().replace(/animation-delay:(\d+)ms/g,(m,n)=>`animation-delay:${D(+n+500)}ms`)}`;
+    return `<b>O texto chega como uma linha de caracteres.</b> ELIZA corta a frase em palavras e descarta a pontuação. Não há vetores nem números: só sequências de letras.`;
+  },
+  // 2 Varredura
+  ()=>{
+    stage.innerHTML=`<div class="label">Procurando palavras do script, da esquerda para a direita</div>${chipsHTML()}<div class="note" id="found" style="min-height:22px"></div>`;
+    const chips=[...stage.querySelectorAll('.w')];
+    chips.forEach((c,i)=>{
+      later(()=>{
+        chips.forEach(x=>x.classList.remove('scan'));
+        c.classList.add('scan');
+        const f=T.found.find(f=>f.i===i);
+        if(f){c.classList.add('kw');c.insertAdjacentHTML('beforeend',`<span class="badge pop">rank ${f.rank}</span>`);}
+      },400+i*260);
+    });
+    later(()=>{
+      chips.forEach(x=>x.classList.remove('scan'));
+      $('found').innerHTML=T.found.length?`Palavras-chave encontradas: <b>${T.found.filter(f=>!f.dup).map(f=>esc(f.w)).join(', ')}</b>`:`Nenhuma palavra desta frase está no script.`;
+      $('found').classList.add('anim');
+    },400+chips.length*260+200);
+    return `<b>Cada palavra é comparada com a lista de palavras-chave do script.</b> No DOCTOR, cada palavra-chave tem uma prioridade (<i>rank</i>): falar de família, por exemplo, vale mais do que dizer “sempre”.`;
+  },
+  // 3 Prioridade
+  ()=>{
+    if(T.fallback){
+      stage.innerHTML=`<div class="label anim">Nenhuma palavra-chave</div>
+        <div class="quote anim" style="animation-delay:${D(150)}ms">Sem regra para seguir.</div>
+        <div class="note anim" style="animation-delay:${D(300)}ms">ELIZA vai usar uma frase genérica, ou retomar algo que guardou na memória.</div>`;
+      return `<b>Sem palavra-chave, não há regra para aplicar.</b> Para a conversa não morrer, ELIZA recorre a frases genéricas que servem para qualquer coisa.`;
+    }
+    const max=Math.max(...T.ranked.map(f=>f.rank))+1;
+    stage.innerHTML=`<div class="label">Ordenando por prioridade</div><div class="rank-list">${T.ranked.map((f,j)=>`
+      <div class="rank-row anim ${j===0?'win':'lose'}" style="animation-delay:${D(j*160)}ms">
+        <span>${esc(f.w)}</span><div class="bar"><i style="width:${((f.rank+1)/max)*100}%;animation-delay:${D(200+j*160)}ms"></i></div>
+        ${j===0?'<span class="tag pop" style="animation-delay:'+D(900)+'ms">vence</span>':`<span>rank ${f.rank}</span>`}
+      </div>`).join('')}</div>`;
+    return T.ranked.length>1
+      ? `<b>Vence a palavra-chave de maior prioridade: “${esc(T.top.w)}”.</b> As outras são ignoradas nesta resposta. Só uma regra é aplicada por vez.`
+      : `<b>Só uma palavra-chave: “${esc(T.top.w)}”.</b> É a regra dela que vai comandar a resposta.`;
+  },
+  // 4 Decomposição
+  ()=>{
+    if(T.fallback){
+      stage.innerHTML=`<div class="label anim">Lista de respostas genéricas</div><div class="chips">${FALLBACK.map((f,j)=>`<span class="w anim ${j===T.fbIndex?'kw':'dim'}" style="animation-delay:${D(j*150)}ms">${esc(f)}</span>`).join('')}</div>`;
+      return `<b>Sem decomposição.</b> ELIZA pega a próxima frase da lista de reserva. Elas são usadas em rodízio para não repetir sempre a mesma.`;
+    }
+    const pat=T.decomp.pat;
+    stage.innerHTML=`<div class="label anim">Regra de decomposição da palavra “${esc(T.top.w)}”</div>
+      <div class="rule anim" style="animation-delay:${D(120)}ms">( ${pat.map(p=>p==='0'?'0':`<span class="k">${esc(patStr(p))}</span>`).join(' ')} )</div>
+      <div class="arrow anim" style="animation-delay:${D(350)}ms">↓ “0” casa com qualquer quantidade de palavras, inclusive nenhuma</div>
+      <div class="segs">${T.segs.map((s,i)=>`<div class="seg anim" style="--c:${COLORS[i%5]};animation-delay:${D(550+i*220)}ms"><div class="box ${s.length?'':'empty'}">${s.length?esc(s.join(' ')):'∅'}</div><span class="num">${i+1}</span></div>`).join('')}</div>`;
+    return `<b>A palavra-chave ativa um molde.</b> ELIZA tenta encaixar a frase no padrão. Se encaixa, a frase é cortada em partes numeradas, prontas para serem reaproveitadas.`;
+  },
+  // 5 Pronomes
+  ()=>{
+    if(T.fallback){
+      stage.innerHTML=`<div class="quote anim">Nada a trocar.</div><div class="note anim">A frase genérica não reaproveita nenhuma palavra do usuário.</div>`;
+      return `<b>Etapa pulada.</b> Como nenhum trecho da frase original será devolvido, não há pronomes para inverter.`;
+    }
+    const idx=Object.keys(T.swaps).map(Number);
+    if(!idx.length){
+      stage.innerHTML=`<div class="quote anim">Nenhuma troca necessária.</div><div class="note anim" style="animation-delay:${D(150)}ms">Esta resposta não devolve trechos da frase do usuário.</div>`;
+      return `<b>Etapa pulada.</b> O molde de resposta escolhido é fixo: não usa nenhum pedaço da frase original.`;
+    }
+    let delay=0;
+    stage.innerHTML=`<div class="label anim">Invertendo a perspectiva: quem fala “eu” vira “você”</div><div class="swaps">${idx.map(n=>{
+      const seg=T.segs[n-1];
+      return `<div class="swaprow"><span class="num" style="--c:${COLORS[(n-1)%5]}">${n}</span>${seg.map((w,j)=>{
+        const nw=T.swapped[n-1][j];
+        if(nw===w) return `<span class="sw same anim" style="animation-delay:${D(150+j*60)}ms">${esc(w)}</span>`;
+        delay+=350;
+        return `<span class="sw"><span class="old" style="animation-delay:${D(delay)}ms">${esc(w)}</span><span class="new" style="animation-delay:${D(delay+250)}ms">${esc(nw)}</span></span>`;
+      }).join('')}</div>`;}).join('')}</div>`;
+    return `<b>Os trechos devolvidos têm os pronomes invertidos</b>: eu → você, minha → sua, estou → está. É um simples dicionário de trocas, mas é ele que cria a sensação de estar sendo ouvido.`;
+  },
+  // 6 Remontagem
+  ()=>{
+    if(T.fallback){
+      stage.innerHTML=`<div class="label anim">Resposta escolhida</div><div class="filled anim">${esc(T.response)}</div>`;
+      return `<b>Nada a remontar:</b> a frase de reserva já sai pronta.`;
+    }
+    const parts=T.template.split(/(\{\d+s?\})/).filter(Boolean);
+    const tplHTML=parts.map(p=>{const m=p.match(/\{(\d+)s?\}/);return m?`<span class="slot" style="--c:${COLORS[(m[1]-1)%5]}">${m[1]}</span>`:`<span class="lit">${esc(p.trim().toUpperCase())}</span>`;}).join('');
+    let k=0;
+    const filled=parts.map(p=>{const m=p.match(/\{(\d+)s?\}/);if(!m)return esc(p);const n=+m[1];k++;return `<span class="fx" style="--c:${COLORS[(n-1)%5]};animation-delay:${D(700+k*350)}ms">${esc(T.swapped[n-1].join(' '))}</span>`;}).join('');
+    stage.innerHTML=`<div class="label anim">Regra de remontagem</div>
+      <div class="tpl anim" style="animation-delay:${D(120)}ms">( ${tplHTML} )</div>
+      <div class="arrow anim" style="animation-delay:${D(450)}ms">↓ cada número recebe a parte correspondente</div>
+      <div class="filled anim" style="animation-delay:${D(550)}ms">${filled}</div>`;
+    return `<b>A resposta é um molde com lacunas numeradas.</b> ELIZA encaixa as partes da frase do usuário nos lugares indicados. Não há escolha nem intenção: é preencher espaços.`;
+  },
+  // 7 Resposta
+  ()=>{
+    stage.innerHTML=`<div class="tty"><div class="you">&gt; ${esc(T.text.toUpperCase())}</div><div class="eliza"><span id="typed"></span><span class="cursor"></span></div></div>`;
+    const out=T.response.toUpperCase(),el=$('typed');
+    if(reduce){el.textContent=out;}else{[...out].forEach((ch,i)=>later(()=>{el.textContent+=ch;},250+i*38));}
+    return `<b>A resposta sai pelo teletipo, em maiúsculas como no original.</b> Parece escuta, mas foi só casar padrões e substituir texto. O resto, quem completa é a pessoa do outro lado.`;
+  }
+];
+
+function renderPipe(){
+  $('pipe').innerHTML=STEPS.map((s,i)=>`<button class="${i===step?'cur':i<step?'done':''}" data-s="${i}"><span class="n">${i+1}</span><span class="l">${s.l}</span></button>`).join('');
+}
+function render(){
+  clearTimers();renderPipe();
+  cap.innerHTML=RENDER[step]();
+  $('prev').disabled=step===0;$('next').disabled=step===STEPS.length-1;
+}
+function stopPlay(){playing=false;clearTimeout(playTimer);$('play').textContent='▶ Reproduzir';}
+function startPlay(){
+  playing=true;$('play').textContent='❚❚ Pausar';
+  const tick=()=>{if(!playing)return;if(step>=STEPS.length-1){stopPlay();return;}playTimer=setTimeout(()=>{if(!playing)return;step++;render();tick();},stepDur());};
+  tick();
+}
+function stepDur(){
+  const n=T.words.length;
+  return [2600,1400+n*260,2800,2600+((T.segs||[]).length*220),3000,3600,3600+(T.response.length*38)][step];
+}
+function load(text,cycle){stopPlay();T=run(text,cycle);step=0;render();startPlay();}
+
+$('pipe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stopPlay();step=+b.dataset.s;render();});
+$('prev').onclick=()=>{stopPlay();if(step>0){step--;render();}};
+$('next').onclick=()=>{stopPlay();if(step<STEPS.length-1){step++;render();}};
+$('play').onclick=()=>{if(playing){stopPlay();return;}if(step>=STEPS.length-1){step=0;render();}startPlay();};
+
+const exWrap=$('examples');
+exWrap.innerHTML=EXAMPLES.map((e,i)=>`<button class="ex${i===0?' on':''}" data-i="${i}">${esc(e)}</button>`).join('');
+exWrap.addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)return;[...exWrap.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');load(EXAMPLES[+b.dataset.i],false);});
+$('form').addEventListener('submit',e=>{e.preventDefault();const v=$('txt').value.trim();if(!v)return;[...exWrap.children].forEach(x=>x.classList.remove('on'));load(v,true);});
+
+load(EXAMPLES[0],false);
+</script>
+</body>
+</html>
