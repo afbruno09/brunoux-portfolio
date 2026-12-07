@@ -70,3 +70,64 @@ body.home .lines { visibility: hidden; } /* shown by JS once each line sits belo
 /* the page is fully light: same colour as the light, and the orb stops being drawn */
 body.home.orb-rest { background: #f7f7f2; }
 body.home.orb-rest .orb-wrap { visibility: hidden; }
+
+/* ---------- work: horizontal gallery ---------- */
+body.home .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 99px; font-size: 15px; font-weight: 500; text-decoration: none; border: 1px solid transparent; cursor: pointer; font-family: inherit; }
+body.home .btn-ghost { background: transparent; border-color: #bdbdb1; color: #111; }
+body.home .btn-light { background: #f5f5f7; color: #000; }
+body.home .btn-ghost-dark { background: transparent; border-color: #ffffff40; color: #f5f5f7; }
+body.home .anchor { position: absolute; top: -80px; }
+body.home .work { color: #f5f5f7; padding: 24px 0 80px; }
+body.home .work h2 { font-size: clamp(40px, 6vw, 80px); font-weight: 700; letter-spacing: -.04em; text-align: center; }
+body.home .work .sub { text-align: center; color: #8a8a8f; margin-top: 12px; font-size: 19px; }
+body.home { --cw: min(64vw, 920px); }
+body.home .hpin { position: relative; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 28px; overflow: hidden; }
+body.home .hmeta { display: flex; align-items: center; gap: 20px; width: 100%; }
+body.home .hcount { font-size: 14px; color: #86868b; font-variant-numeric: tabular-nums; }
+body.home .hcount b { color: #111; font-weight: 600; }
+body.home .hbar { flex: 1; height: 2px; background: #d9d9cf; border-radius: 2px; overflow: hidden; }
+body.home .hbar i { display: block; height: 100%; background: linear-gradient(90deg, #7c6cff, #2f5bff, #7dd3fc); transform-origin: left; transform: scaleX(0); }
+body.home .hhint { font-size: 13px; color: #86868b; }
+/* without the pin (phones, reduced motion) it is a normal swipeable row that snaps to each card */
+body.home .htrack { display: flex; gap: 3vw; padding: 0 calc((100vw - var(--cw)) / 2); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; perspective: 1600px; }
+body.home .htrack::-webkit-scrollbar { display: none; }
+body.home .hpin.is-pinned .htrack { overflow: visible; scroll-snap-type: none; }
+body.home .hcard { flex: none; position: relative; width: var(--cw); height: min(64vh, 620px); border-radius: 32px; overflow: hidden; scroll-snap-align: center;
+  background: #e8e8e0; color: #111; text-decoration: none; box-shadow: 0 40px 80px -30px rgba(17, 17, 40, .35); will-change: transform; border: 0; font: inherit; text-align: left; cursor: pointer; }
+body.home.has-pill .hcard:not(.hmore) { cursor: none; }
+body.home .himg { position: absolute; inset: 0; overflow: hidden; transition: transform 1s cubic-bezier(.2, .7, .2, 1); }
+body.home .hcard:hover .himg { transform: scale(1.04); }
+body.home .himg img { position: absolute; top: 0; left: -10%; width: 120%; max-width: none; height: 100%; object-fit: cover; will-change: transform; }
+/* caption on frosted glass, floating over the cover */
+body.home .hcap { position: absolute; left: 24px; right: 24px; bottom: 24px; max-width: 470px; padding: 24px 26px; border-radius: 22px;
+  background: rgba(255, 255, 255, .74); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); box-shadow: 0 12px 32px rgba(0, 0, 0, .10); }
+body.home .hcap .cat { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #6e6e73; }
+body.home .hcap h3 { font-size: clamp(24px, 2.4vw, 34px); letter-spacing: -.03em; line-height: 1.05; margin-top: 8px; }
+body.home .hcap .sum { font-size: 15px; color: #4a4a4f; line-height: 1.45; margin-top: 10px; }
+body.home .hcap .cta { display: inline-block; margin-top: 12px; font-size: 15px; color: #0066cc; }
+/* the last card: the rest of the work */
+body.home .hmore { width: calc(var(--cw) * .62); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; padding: 56px; background: #07070f; color: #f5f5f7; }
+body.home .hmore::before { content: ""; position: absolute; inset: -20%; pointer-events: none;
+  background: radial-gradient(40% 40% at 30% 30%, #7c6cff40, transparent 70%), radial-gradient(35% 35% at 70% 70%, #7dd3fc30, transparent 70%); filter: blur(10px); }
+body.home .hmore > * { position: relative; }
+body.home .hmore-n { font-size: clamp(72px, 9vw, 128px); font-weight: 700; letter-spacing: -.05em; line-height: 1; }
+body.home .hmore-t { font-size: clamp(24px, 2.4vw, 34px); font-weight: 600; letter-spacing: -.03em; }
+body.home .hmore-l { font-size: 15px; color: #a1a1a6; line-height: 1.5; max-width: 30ch; margin-bottom: 18px; }
+/* the rest of the work, opened from the last card */
+body.home .more-grid { display: none; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; padding-top: 56px; }
+body.home .more-grid[aria-hidden="false"] { display: grid; }
+body.home .mcard { display: grid; gap: 6px; color: #111; }
+body.home .mcard img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; background: #e8e8e0; margin-bottom: 8px; }
+body.home .mcat { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #86868b; }
+body.home .mtitle { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+/* "View case" pill that follows the cursor over the cards */
+body.home .pill { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; padding: 14px 20px; border-radius: 99px; background: #111; color: #fff; font-size: 14px; font-weight: 500; white-space: nowrap; transform: scale(0); }
+@media (hover: none), (pointer: coarse) { body.home .pill { display: none; } }
+@media (max-width: 820px) {
+  body.home { --cw: 84vw; }
+  body.home .hpin { height: auto; padding: 24px 0 40px; }
+  body.home .hcard { height: 72vh; max-height: 560px; }
+  body.home .hcap { left: 12px; right: 12px; bottom: 12px; padding: 18px; }
+  body.home .hmore { width: var(--cw); padding: 36px; }
+  body.home .hhint { display: none; }
+}

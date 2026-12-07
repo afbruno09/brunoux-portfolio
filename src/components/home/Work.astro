@@ -1,0 +1,56 @@
+---
+import { projects } from "../../data/projects";
+
+const featured = projects.filter((p) => p.featured);
+const rest = projects.filter((p) => !p.featured);
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+<section class="work" id="work">
+  <span id="projects" class="anchor" aria-hidden="true"></span>
+  <div class="wrap">
+    <h2 class="mask"><span>Selected work.</span></h2>
+    <p class="sub">Case studies across product design, UX strategy, interface systems and digital experiences.</p>
+  </div>
+
+  <!-- the section pins and the projects glide sideways as you scroll (a swipe row on phones) -->
+  <div class="hpin" id="hpin">
+    <div class="wrap hmeta" aria-hidden="true">
+      <span class="hcount"><b id="hNow">01</b> / {pad(featured.length)}</span>
+      <span class="hbar"><i id="hFill"></i></span>
+      <span class="hhint">Keep scrolling →</span>
+    </div>
+    <div class="htrack" id="htrack">
+      {featured.map((p, i) => (
+        <a class="hcard" href={`/work/${p.slug}`}>
+          <div class="himg"><img src={p.image} alt="" loading={i < 2 ? "eager" : "lazy"} decoding="async" /></div>
+          <div class="hcap">
+            <p class="cat">{pad(i + 1)} · {p.category}</p>
+            <h3>{p.title}</h3>
+            <p class="sum">{p.summary}</p>
+            <span class="cta">View case ›</span>
+          </div>
+        </a>
+      ))}
+      <button class="hcard hmore" id="projects-toggle" type="button" aria-expanded="false" aria-controls="more-projects">
+        <span class="hmore-n grad">+{rest.length}</span>
+        <span class="hmore-t">more projects</span>
+        <span class="hmore-l">{rest.map((p) => p.title).join(" · ")}</span>
+        <span class="btn btn-light">View all projects →</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="more-projects" class="more-grid" aria-hidden="true">
+      {rest.map((p) => (
+        <a class="mcard" href={`/work/${p.slug}`}>
+          <img src={p.thumbnail} alt="" loading="lazy" decoding="async" />
+          <span class="mcat">{p.category}</span>
+          <span class="mtitle">{p.title}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <div class="pill" id="pill" aria-hidden="true">View case →</div>
+</section>

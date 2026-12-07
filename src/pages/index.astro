@@ -1,29 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { navigationLinks } from "../data/navigation";
-import { projects } from "../data/projects";
 import { timelineItems } from "../data/timeline";
 import "../components/home/home.css";
 import Orb from "../components/home/Orb.astro";
 import Hero from "../components/home/Hero.astro";
-
-const featuredProjects = projects.filter((project) => project.featured);
-const moreProjects = projects.filter((project) => !project.featured);
+import Work from "../components/home/Work.astro";
 
 const visibleTimelineItems = timelineItems.filter((item) => item.visibleOnHome);
 const hiddenTimelineItems = timelineItems.filter((item) => !item.visibleOnHome);
-
-const projectCaseLinks: Record<string, string> = {
-  "world-bank": "/work/world-bank",
-  comgas: "/work/comgas",
-  canguru: "/work/canguru",
-  "doutor-ja": "/work/doutor-ja",
-  dux: "/work/dux",
-  "pet-mimo": "/work/pet-mimo",
-  blam: "/work/blam",
-  simplify: "/work/simplify",
-  "gerador-de-simulados": "/work/gerador-de-simulados",
-};
 ---
 
 <BaseLayout
@@ -96,7 +81,7 @@ const projectCaseLinks: Record<string, string> = {
 
   <main>
     <Hero />
-    <section id="work" style="min-height:100vh"></section>
+    <Work />
 
 
     <div class="container">
@@ -108,109 +93,6 @@ const projectCaseLinks: Record<string, string> = {
       </a>
     </div>
 
-    <section id="projects" class="projects section">
-      <div class="container">
-        <div class="section-heading">
-          <h2>Selected Work</h2>
-          <p>
-            Case studies across product design, UX strategy, interface systems
-            and digital experiences.
-          </p>
-        </div>
-
-        <div class="projects-group">
-          <div class="subsection-heading">
-            <h3>Featured Projects</h3>
-          </div>
-
-          <div class="projects-grid">
-            {featuredProjects.map((project) => (
-              <article class="project-card project-card-featured">
-                <a href={projectCaseLinks[project.slug]} class="project-card-link">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    class="project-card-image"
-                    loading="lazy"
-                  />
-
-                  <div class="project-card-content">
-                    <h4>{project.title}</h4>
-                    <p class="project-category">{project.category}</p>
-                    <p class="project-summary">{project.summary}</p>
-                    <span class="project-cta">
-                      View case <span aria-hidden="true">→</span>
-                    </span>
-                  </div>
-                </a>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div class="projects-group projects-group-hidden">
-          <div id="more-projects" class="more-projects-panel" aria-hidden="true">
-            <div class="subsection-heading">
-              <h3>More Projects</h3>
-            </div>
-
-            <div class="projects-grid">
-              {moreProjects.map((project) => (
-                projectCaseLinks[project.slug] ? (
-                  <article class="project-card">
-                    <a href={projectCaseLinks[project.slug]} class="project-card-link">
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        class="project-card-image"
-                        loading="lazy"
-                      />
-
-                      <div class="project-card-content">
-                        <h4>{project.title}</h4>
-                        <p class="project-category">{project.category}</p>
-                        <p class="project-summary">{project.summary}</p>
-                        <span class="project-cta">
-                          View case <span aria-hidden="true">→</span>
-                        </span>
-                      </div>
-                    </a>
-                  </article>
-                ) : (
-                  <article class="project-card project-card-unavailable">
-                    <div class="project-card-link">
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        class="project-card-image"
-                        loading="lazy"
-                      />
-
-                      <div class="project-card-content">
-                        <h4>{project.title}</h4>
-                        <p class="project-category">{project.category}</p>
-                        <p class="project-summary">{project.summary}</p>
-                        <span class="project-cta">Overview available on request</span>
-                      </div>
-                    </div>
-                  </article>
-                )
-              ))}
-            </div>
-          </div>
-
-          <button
-            id="projects-toggle"
-            class="button button-secondary projects-toggle"
-            type="button"
-            aria-expanded="false"
-            aria-controls="more-projects"
-          >
-            View all projects
-          </button>
-        </div>
-      </div>
-    </section>
 
     <section class="about-preview section">
       <div class="container">
@@ -441,22 +323,6 @@ const projectCaseLinks: Record<string, string> = {
   </div>
 
   <script is:inline>
-    const projectsToggle = document.querySelector("#projects-toggle");
-    const moreProjects = document.querySelector("#more-projects");
-
-    if (projectsToggle && moreProjects) {
-      projectsToggle.addEventListener("click", () => {
-        const isExpanded =
-          projectsToggle.getAttribute("aria-expanded") === "true";
-        projectsToggle.setAttribute("aria-expanded", String(!isExpanded));
-        moreProjects.classList.toggle("more-projects-panel-expanded", !isExpanded);
-        moreProjects.setAttribute("aria-hidden", String(isExpanded));
-        projectsToggle.textContent = isExpanded
-          ? "View all projects"
-          : "Hide projects";
-      });
-    }
-
     const menuToggle = document.querySelector(".menu-toggle");
     const mobileMenu = document.querySelector("#mobile-menu");
     const mobileMenuLinks = document.querySelectorAll("#mobile-menu a");

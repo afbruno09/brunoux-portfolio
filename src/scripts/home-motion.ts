@@ -64,6 +64,81 @@ export function initOrbTransitions(workSelector = "#work", contactSelector = "#c
   });
 }
 
+/** Work heading turns dark as the light arrives (same scroll range as the orb turn). */
+export function initWorkHeading(): void {
+  const turn = { trigger: "#work", start: "top 95%", end: "top 30%", scrub: true };
+  gsap.to("#work", { color: "#111", ease: "none", scrollTrigger: turn });
+  gsap.to(".work .sub", { color: "#5f5f5f", ease: "none", scrollTrigger: turn });
+}
+
+/**
+ * Gallery (above 820px): the section pins and vertical scroll moves the row sideways.
+ * Each card swings in from a slight 3D angle, is full size at the centre, then swings away;
+ * its cover drifts against the motion and its glass caption rises in as it arrives.
+ */
+export function initGallery(): void {
+  const track = document.querySelector<HTMLElement>("#htrack");
+  const now = document.querySelector<HTMLElement>("#hNow");
+  if (!track || !now || !matchMedia("(min-width: 821px)").matches) return;
+  const cards = gsap.utils.toArray<HTMLElement>(".hcard");
+  const counted = cards.length - 1; // the last card is "+N more", not a project
+  document.querySelector("#hpin")!.classList.add("is-pinned");
+
+  const travel = () => track.scrollWidth - innerWidth;
+  const slide = gsap.to(track, {
+    x: () => -travel(),
+    ease: "none",
+    scrollTrigger: {
+      trigger: "#hpin", pin: true, start: "top top", end: () => "+=" + travel(), scrub: 0.7, invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        gsap.set("#hFill", { scaleX: self.progress });
+        now.textContent = String(Math.min(counted, Math.round(self.progress * (cards.length - 1)) + 1)).padStart(2, "0");
+      },
+    },
+  });
+
+  const dim = { scale: 0.82, filter: "brightness(.72) saturate(.8)" };
+  cards.forEach((card) => {
+    const along = { trigger: card, containerAnimation: slide, start: "left right", end: "right left", scrub: true };
+    gsap.timeline({ scrollTrigger: along })
+      .fromTo(card, { ...dim, rotateY: -16 }, { scale: 1, rotateY: 0, filter: "brightness(1) saturate(1)", ease: "power2.out", duration: 1 })
+      .to(card, { ...dim, rotateY: 16, ease: "power2.in", duration: 1 });
+    const img = card.querySelector(".himg img");
+    if (img) gsap.fromTo(img, { xPercent: -7 }, { xPercent: 7, ease: "none", scrollTrigger: { ...along } });
+    const cap = card.querySelector(".hcap");
+    if (cap) gsap.fromTo(cap, { y: 40, opacity: 0 }, { y: 0, opacity: 1, ease: "power3.out",
+      scrollTrigger: { trigger: card, containerAnimation: slide, start: "left 75%", end: "center 55%", scrub: true } });
+  });
+}
+
+/** Fine pointer only: a "View case" pill follows the cursor over project cards. */
+export function initCursor(): void {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  document.body.classList.add("has-pill");
+  gsap.set("#pill", { xPercent: -50, yPercent: -50, scale: 0 });
+  const px = gsap.quickTo("#pill", "x", { duration: 0.35, ease: "power3" });
+  const py = gsap.quickTo("#pill", "y", { duration: 0.35, ease: "power3" });
+  addEventListener("pointermove", (e) => { px(e.clientX); py(e.clientY); });
+  document.querySelectorAll(".hcard:not(.hmore)").forEach((c) => {
+    c.addEventListener("pointerenter", () => gsap.to("#pill", { scale: 1, duration: 0.35, ease: "back.out(2)" }));
+    c.addEventListener("pointerleave", () => gsap.to("#pill", { scale: 0, duration: 0.25 }));
+  });
+}
+
+/** The "+N more projects" card opens the rest of the work below the gallery. */
+export function initProjectsToggle(): void {
+  const button = document.querySelector<HTMLElement>("#projects-toggle");
+  const panel = document.querySelector<HTMLElement>("#more-projects");
+  if (!button || !panel) return;
+  button.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(open));
+    panel.setAttribute("aria-hidden", String(!open));
+    ScrollTrigger.refresh();
+    if (open) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
 /** Entry point for every scroll and cursor effect on the home page. */
 export function initHomeMotion(): void {
   gsap.registerPlugin(ScrollTrigger);
@@ -72,4 +147,11 @@ export function initHomeMotion(): void {
   initHero();
   initMasks();
   initOrbTransitions();
+  initWorkHeading();
+  initGallery();
+  initCursor();
+  initProjectsToggle();
+  // triggers were created by section, not in page order: re-measure top to bottom so later ones include earlier pins
+  ScrollTrigger.sort();
+  ScrollTrigger.refresh();
 }

@@ -103,3 +103,64 @@ test.describe("orb and hero", () => {
     expect(await scaleOf(page, "#orb")).toBeCloseTo(1, 1);
   });
 });
+
+/** The pinned gallery's ScrollTrigger: start, end and the track's travel distance. */
+const galleryPin = (page: Page) =>
+  page.evaluate(() => {
+    const t = (window as any).ScrollTrigger.getAll().find((s: any) => s.pin && s.trigger?.id === "hpin");
+    const track = document.querySelector<HTMLElement>("#htrack")!;
+    return { start: t.start as number, end: t.end as number, travel: track.scrollWidth - innerWidth };
+  });
+
+test.describe("work gallery", () => {
+  test("cards link to cases", async ({ page }) => {
+    await open(page);
+    await expect(page.locator(".hcard").first()).toHaveAttribute("href", /\/work\/world-bank$/);
+    await expect(page.locator(".hcard:not(.hmore)")).toHaveCount(4);
+    await expect(page.locator(".hmore .hmore-n")).toHaveText("+5");
+  });
+
+  test("gallery pins and counts", async ({ page }) => {
+    onDesktop("gallery pin");
+    await open(page);
+    const g = await galleryPin(page);
+    await jump(page, g.start + 0.35 * (g.end - g.start));
+    await expect(page.locator("#hNow")).toHaveText("02");
+    const s = await page.evaluate(() => {
+      const cx = innerWidth / 2;
+      const card = [...document.querySelectorAll<HTMLElement>(".hcard")].sort((a, b) => {
+        const d = (e: HTMLElement) => Math.abs(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2 - cx);
+        return d(a) - d(b);
+      })[0];
+      const m = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+      return Math.hypot(m.a, m.b, m.c);
+    });
+    expect(s).toBeGreaterThan(0.97);
+    expect(s).toBeLessThanOrEqual(1.001);
+  });
+
+  test("gallery state after jump", async ({ page }) => {
+    onDesktop("gallery jump");
+    await open(page);
+    await jump(page, await topOf(page, "#contact"));
+    const g = await galleryPin(page);
+    await jump(page, g.start);
+    await expect(page.locator("#hNow")).toHaveText("01");
+  });
+
+  test("resize recalculates gallery", async ({ page }) => {
+    onDesktop("gallery resize");
+    await open(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForTimeout(1200);
+    const g = await galleryPin(page);
+    expect(Math.abs(g.end - g.start - g.travel)).toBeLessThanOrEqual(2);
+  });
+
+  test("more card opens the full list", async ({ page }) => {
+    await open(page);
+    await page.locator(".hmore").click();
+    await expect(page.locator("#more-projects")).toHaveAttribute("aria-hidden", "false");
+    await expect(page.locator("#more-projects a")).toHaveCount(5);
+  });
+});
