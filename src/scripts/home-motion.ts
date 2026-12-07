@@ -61,6 +61,8 @@ export function initOrbTransitions(workSelector = "#work", contactSelector = "#c
   ScrollTrigger.create({
     trigger: workSelector, start: "top 30%", endTrigger: contactSelector, end: "top 75%",
     toggleClass: { targets: document.body, className: "orb-rest" },
+    // starts above the gallery pin but ends below it: measure it after the pins so its end includes their spacing
+    refreshPriority: -1,
   });
 }
 
@@ -130,12 +132,11 @@ export function initProjectsToggle(): void {
   const button = document.querySelector<HTMLElement>("#projects-toggle");
   const panel = document.querySelector<HTMLElement>("#more-projects");
   if (!button || !panel) return;
+  refreshOnToggle(button);
   button.addEventListener("click", () => {
-    const open = button.getAttribute("aria-expanded") !== "true";
-    button.setAttribute("aria-expanded", String(open));
-    panel.setAttribute("aria-hidden", String(!open));
-    ScrollTrigger.refresh();
-    if (open) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (button.getAttribute("aria-expanded") === "true") {
+      setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
   });
 }
 
@@ -176,6 +177,38 @@ export function initResearch(): void {
   });
 }
 
+/** About: the statement's words fill in as you read down. */
+export function initAbout(): void {
+  gsap.to(".about .w", { opacity: 1, stagger: 0.1, ease: "none",
+    scrollTrigger: { trigger: "#statement", start: "top 80%", end: "bottom 45%", scrub: true } });
+}
+
+/** Timeline: the line draws itself and each row lights up as the line reaches it. */
+export function initTimeline(): void {
+  gsap.to("#tlFill", { scaleY: 1, ease: "none", scrollTrigger: { trigger: "#tl", start: "top 60%", end: "bottom 60%", scrub: true } });
+  gsap.utils.toArray<HTMLElement>("#tl .row").forEach((row) => {
+    ScrollTrigger.create({ trigger: row, start: "center 60%",
+      onEnter: () => row.classList.add("on"), onLeaveBack: () => row.classList.remove("on") });
+  });
+}
+
+/**
+ * A button that opens or closes the panel named by its aria-controls. Opening changes the page
+ * height, so every trigger below is re-measured right after (otherwise the orb's return and the
+ * nav would fire at the old positions).
+ */
+export function refreshOnToggle(button: HTMLElement, labels?: { open: string; closed: string }): void {
+  const panel = document.getElementById(button.getAttribute("aria-controls") ?? "");
+  if (!panel) return;
+  button.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(open));
+    panel.setAttribute("aria-hidden", String(!open));
+    if (labels) button.textContent = open ? labels.open : labels.closed;
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  });
+}
+
 /** Questions for the banner, rendered by Ask.astro from src/data/chatSuggestions.ts. */
 function askQuestions(): string[] {
   try { return JSON.parse(document.querySelector<HTMLElement>(".ask-input")?.dataset.questions ?? "[]"); }
@@ -196,6 +229,12 @@ export function initHomeMotion(): void {
   initProjectsToggle();
   initAsk(askQuestions());
   initResearch();
+  initAbout();
+  initTimeline();
+  const tlToggle = document.querySelector<HTMLElement>("#timeline-toggle");
+  if (tlToggle) refreshOnToggle(tlToggle, { open: "See less", closed: "See more" });
+  // late images and fonts change the page height after load
+  addEventListener("load", () => ScrollTrigger.refresh());
   // triggers were created by section, not in page order: re-measure top to bottom so later ones include earlier pins
   ScrollTrigger.sort();
   ScrollTrigger.refresh();

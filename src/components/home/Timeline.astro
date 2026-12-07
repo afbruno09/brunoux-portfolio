@@ -1,0 +1,27 @@
+---
+import { timelineItems } from "../../data/timeline";
+const shown = timelineItems.filter((i) => i.visibleOnHome);
+const extra = timelineItems.filter((i) => !i.visibleOnHome);
+---
+<section class="timeline">
+  <div class="wrap">
+    <p class="eyebrow">Timeline</p>
+    <h2 class="mask"><span>Where I've been.</span></h2>
+    <div class="tl" id="tl">
+      <span class="tl-track" aria-hidden="true"></span><span class="tl-fill" id="tlFill" aria-hidden="true"></span>
+      {shown.map((i) => (
+        <div class="row"><span class="yr">{i.period}</span><span class="co">{i.company}</span><span class="role">{i.role}</span></div>
+      ))}
+      <div id="timeline-extra" class="tl-extra" aria-hidden="true">
+        {extra.map((i) => (
+          <div class="row"><span class="yr">{i.period}</span><span class="co">{i.company}</span><span class="role">{i.role}</span></div>
+        ))}
+      </div>
+    </div>
+    {extra.length > 0 && (
+      <div class="more">
+        <button class="btn btn-ghost" id="timeline-toggle" type="button" aria-expanded="false" aria-controls="timeline-extra">See more</button>
+      </div>
+    )}
+  </div>
+</section>

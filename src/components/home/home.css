@@ -178,3 +178,31 @@ body.home .r-cta { display: inline-block; margin-top: 14px; font-size: 15px; col
 body.home a.r-row .r-title { transition: color .3s; }
 body.home a.r-row:hover .r-title { color: #4b3fd6; }
 @media (max-width: 820px) { body.home .r-feature { padding: 28px; } }
+
+/* ---------- about: the statement fills in word by word ---------- */
+body.home .about { padding: 80px 0 160px; color: #111; }
+body.home .about .statement { font-size: clamp(32px, 4.6vw, 60px); font-weight: 700; letter-spacing: -.035em; line-height: 1.1; max-width: 20ch; }
+body.home .about .w { opacity: .15; }
+body.home .about .link { display: inline-block; margin-top: 40px; font-size: 19px; color: #0066cc; text-decoration: none; }
+
+/* ---------- timeline: a line that draws itself ---------- */
+body.home .timeline { padding: 40px 0 200px; color: #111; }
+body.home .timeline h2 { font-size: clamp(36px, 5vw, 64px); font-weight: 700; letter-spacing: -.04em; }
+body.home .tl { position: relative; margin-top: 56px; padding-left: 44px; }
+body.home .tl-track, body.home .tl-fill { position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; border-radius: 2px; }
+body.home .tl-track { background: #d9d9cf; }
+body.home .tl-fill { background: linear-gradient(#7c6cff, #2f5bff); transform-origin: top; transform: scaleY(0); }
+body.home .row { position: relative; display: grid; grid-template-columns: 160px 1fr auto; align-items: baseline; gap: 24px; padding: 36px 0; opacity: .3; transition: opacity .6s; }
+body.home .row::before { content: ""; position: absolute; left: -44px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: #f7f7f2; border: 2px solid #bdbdb1; transition: all .5s; }
+body.home .row.on { opacity: 1; }
+body.home .row.on::before { background: #7c6cff; border-color: #7c6cff; box-shadow: 0 0 0 6px #7c6cff22; }
+body.home .row .yr { font-size: 15px; color: #86868b; font-variant-numeric: tabular-nums; }
+body.home .row .co { font-size: clamp(24px, 3vw, 36px); font-weight: 600; letter-spacing: -.025em; }
+body.home .row .role { font-size: 16px; color: #5f5f5f; text-align: right; }
+body.home .tl-extra { display: none; }
+body.home .tl-extra[aria-hidden="false"] { display: block; }
+body.home .timeline .more { margin-top: 32px; padding-left: 44px; }
+@media (max-width: 820px) {
+  body.home .row { grid-template-columns: 1fr; gap: 4px; }
+  body.home .row .role { text-align: left; }
+}

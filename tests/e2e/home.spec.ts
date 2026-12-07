@@ -91,6 +91,15 @@ test.describe("orb and hero", () => {
     expect(ms).toBeLessThan(50);
   });
 
+  test("orb keeps resting below the gallery", async ({ page }) => {
+    onDesktop("orb rest past pins");
+    await open(page);
+    for (const sel of [".ask", "#research", "#tl"]) {
+      await jump(page, (await topOf(page, sel)) + 100, 800);
+      await expect(page.locator("body"), sel).toHaveClass(/orb-rest/);
+    }
+  });
+
   test("fast-jump keeps states consistent", async ({ page }) => {
     onDesktop("orb bookend");
     await open(page);
@@ -218,5 +227,38 @@ test.describe("research", () => {
     expect(i).toBeGreaterThan(0);
     expect(labels[i - 1]).toBe("Projects");
     expect(labels[i + 1]).toBe("About");
+  });
+});
+
+test.describe("about and timeline", () => {
+  test("about words fill", async ({ page }) => {
+    await open(page);
+    const st = await topOf(page, "#statement");
+    const h = await page.evaluate(() => document.querySelector("#statement")!.getBoundingClientRect().height);
+    await jump(page, st + h - 0.45 * (page.viewportSize()!.height) + 40);
+    const ops = await page.locator(".about .w").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+    expect(ops.length).toBeGreaterThan(10);
+    expect(ops.every((o) => o === "1")).toBe(true);
+  });
+
+  test("timeline rows light up", async ({ page }) => {
+    await open(page);
+    await jump(page, (await topOf(page, "#tl")) + 600);
+    const rows = page.locator("#tl > .row");
+    await expect(rows).toHaveCount(3);
+    for (const cls of await rows.evaluateAll((els) => els.map((e) => e.className))) expect(cls).toContain("on");
+  });
+
+  test("toggles refresh triggers", async ({ page }) => {
+    onDesktop("trigger refresh");
+    await open(page);
+    const contactStart = () => page.evaluate(() =>
+      (window as any).ScrollTrigger.getAll().find((t: any) => t.trigger?.id === "contact").start as number);
+    const before = await contactStart();
+    await page.locator("#timeline-toggle").click();
+    await page.waitForTimeout(1000);
+    const grow = await page.evaluate(() => document.querySelector("#timeline-extra")!.getBoundingClientRect().height);
+    expect(grow).toBeGreaterThan(50);
+    expect(Math.abs((await contactStart()) - before - grow)).toBeLessThanOrEqual(4);
   });
 });

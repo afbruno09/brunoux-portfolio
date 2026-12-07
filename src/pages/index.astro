@@ -1,16 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { navigationLinks } from "../data/navigation";
-import { timelineItems } from "../data/timeline";
 import "../components/home/home.css";
 import Orb from "../components/home/Orb.astro";
 import Hero from "../components/home/Hero.astro";
 import Work from "../components/home/Work.astro";
 import Ask from "../components/home/Ask.astro";
 import Research from "../components/home/Research.astro";
+import About from "../components/home/About.astro";
+import Timeline from "../components/home/Timeline.astro";
 
-const visibleTimelineItems = timelineItems.filter((item) => item.visibleOnHome);
-const hiddenTimelineItems = timelineItems.filter((item) => !item.visibleOnHome);
 ---
 
 <BaseLayout
@@ -84,70 +83,11 @@ const hiddenTimelineItems = timelineItems.filter((item) => !item.visibleOnHome);
   <main>
     <Hero />
     <Work />
-
-
     <Ask />
     <Research />
 
-    <section class="about-preview section">
-      <div class="container">
-        <div class="section-heading">
-          <h2>About</h2>
-        </div>
-
-        <div class="about-preview-content">
-          <p>
-            Product Designer working across research, UX strategy, interface
-            design and product thinking. I help teams turn complex needs into
-            clear flows, useful interfaces and systems that can evolve.
-          </p>
-
-          <a class="text-link" href="/about">Read more</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="timeline section">
-      <div class="container">
-        <div class="section-heading">
-          <h2>Timeline</h2>
-          <p>
-            A quick look at my journey through startups, consulting, public
-            services and digital product design.
-          </p>
-        </div>
-
-        <div class="timeline-list">
-          {visibleTimelineItems.map((item) => (
-            <article class="timeline-item">
-              <p class="timeline-period">{item.period}</p>
-              <h3 class="timeline-company">{item.company}</h3>
-              <p class="timeline-role">{item.role}</p>
-            </article>
-          ))}
-
-          <div id="timeline-extra" class="timeline-extra" aria-hidden="true">
-            {hiddenTimelineItems.map((item) => (
-              <article class="timeline-item">
-                <p class="timeline-period">{item.period}</p>
-                <h3 class="timeline-company">{item.company}</h3>
-                <p class="timeline-role">{item.role}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <button
-          id="timeline-toggle"
-          class="button button-secondary timeline-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="timeline-extra"
-        >
-          See more
-        </button>
-      </div>
-    </section>
+    <About />
+    <Timeline />
 
     <section class="contact-cta section">
       <div class="container">
@@ -458,21 +398,5 @@ const hiddenTimelineItems = timelineItems.filter((item) => !item.visibleOnHome);
         closeContactModal();
       }
     });
-
-    const timelineToggle = document.querySelector("#timeline-toggle");
-    const timelineExtra = document.querySelector("#timeline-extra");
-    const timelineList = document.querySelector(".timeline-list");
-
-    if (timelineToggle && timelineExtra) {
-      timelineToggle.addEventListener("click", () => {
-        const isExpanded =
-          timelineToggle.getAttribute("aria-expanded") === "true";
-        timelineToggle.setAttribute("aria-expanded", String(!isExpanded));
-        timelineExtra.classList.toggle("timeline-extra-expanded", !isExpanded);
-        timelineExtra.setAttribute("aria-hidden", String(isExpanded));
-        timelineList?.classList.toggle("timeline-expanded", !isExpanded);
-        timelineToggle.textContent = isExpanded ? "See more" : "See less";
-      });
-    }
   </script>
 </BaseLayout>
