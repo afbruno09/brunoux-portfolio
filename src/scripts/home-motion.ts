@@ -139,6 +139,38 @@ export function initProjectsToggle(): void {
   });
 }
 
+/**
+ * AI banner: grows slightly as it scrolls in; once in view, the real /chat suggestions
+ * type themselves into the prompt, one after another. Text goes in via textContent only.
+ */
+export function initAsk(questions: string[]): void {
+  gsap.from(".ask-card", { scale: 0.92, ease: "none", scrollTrigger: { trigger: ".ask", start: "top bottom", end: "top 50%", scrub: true } });
+  const el = document.querySelector<HTMLElement>("#askQ");
+  if (!el || questions.length === 0) return;
+  const text = document.createTextNode("");
+  const caret = document.createElement("span");
+  caret.className = "caret";
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const loop = async () => {
+    el.classList.remove("is-placeholder");
+    el.replaceChildren(text, caret);
+    for (let i = 0; ; i = (i + 1) % questions.length) {
+      const q = questions[i];
+      for (let c = 1; c <= q.length; c++) { text.data = q.slice(0, c); await wait(38 + Math.random() * 40); }
+      await wait(1800);
+      for (let c = q.length; c >= 0; c--) { text.data = q.slice(0, c); await wait(16); }
+      await wait(350);
+    }
+  };
+  ScrollTrigger.create({ trigger: ".ask", start: "top 75%", once: true, onEnter: () => void loop() });
+}
+
+/** Questions for the banner, rendered by Ask.astro from src/data/chatSuggestions.ts. */
+function askQuestions(): string[] {
+  try { return JSON.parse(document.querySelector<HTMLElement>(".ask-input")?.dataset.questions ?? "[]"); }
+  catch { return []; }
+}
+
 /** Entry point for every scroll and cursor effect on the home page. */
 export function initHomeMotion(): void {
   gsap.registerPlugin(ScrollTrigger);
@@ -151,6 +183,7 @@ export function initHomeMotion(): void {
   initGallery();
   initCursor();
   initProjectsToggle();
+  initAsk(askQuestions());
   // triggers were created by section, not in page order: re-measure top to bottom so later ones include earlier pins
   ScrollTrigger.sort();
   ScrollTrigger.refresh();

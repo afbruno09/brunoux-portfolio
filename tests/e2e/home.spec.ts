@@ -164,3 +164,33 @@ test.describe("work gallery", () => {
     await expect(page.locator("#more-projects a")).toHaveCount(5);
   });
 });
+
+const SUGGESTIONS = [
+  "Which project best shows UX strategy?",
+  "Does Bruno have experience with complex products?",
+  "Why hire Bruno?",
+  "Show me a case with impact",
+];
+
+test.describe("ask banner", () => {
+  test("ask banner links to chat", async ({ page }) => {
+    await open(page);
+    await expect(page.locator(".ask-card")).toHaveAttribute("href", "/chat");
+  });
+
+  test("ask banner types real suggestions", async ({ page }) => {
+    test.skip(test.info().project.name === "reduced", "no typing loop with reduced motion");
+    await open(page);
+    await page.locator(".ask").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(3000);
+    const typed = (await page.locator("#askQ").textContent())!.trim();
+    expect(typed.length).toBeGreaterThan(0);
+    expect(SUGGESTIONS.some((s) => s.startsWith(typed)), `"${typed}" is a prefix of a suggestion`).toBe(true);
+  });
+
+  test("chat page suggestions unchanged", async ({ page }) => {
+    await page.goto("/chat");
+    const en = await page.locator("[data-chat-suggestion-en]").evaluateAll((els) => els.map((e) => e.getAttribute("data-chat-suggestion-en")));
+    expect(en).toEqual(SUGGESTIONS);
+  });
+});

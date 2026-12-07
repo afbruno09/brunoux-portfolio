@@ -6,6 +6,7 @@ import "../components/home/home.css";
 import Orb from "../components/home/Orb.astro";
 import Hero from "../components/home/Hero.astro";
 import Work from "../components/home/Work.astro";
+import Ask from "../components/home/Ask.astro";
 
 const visibleTimelineItems = timelineItems.filter((item) => item.visibleOnHome);
 const hiddenTimelineItems = timelineItems.filter((item) => !item.visibleOnHome);
@@ -84,15 +85,7 @@ const hiddenTimelineItems = timelineItems.filter((item) => !item.visibleOnHome);
     <Work />
 
 
-    <div class="container">
-      <a href="/chat" class="ai-cta">
-        <span class="ai-cta-text">
-          Prefer to ask instead of scroll? Try the AI assistant version of this portfolio.
-        </span>
-        <span class="ai-cta-arrow" aria-hidden="true">→</span>
-      </a>
-    </div>
-
+    <Ask />
 
     <section class="about-preview section">
       <div class="container">
