@@ -4,6 +4,8 @@ import { navigationLinks } from "../data/navigation";
 import { projects } from "../data/projects";
 import { timelineItems } from "../data/timeline";
 import "../components/home/home.css";
+import Orb from "../components/home/Orb.astro";
+import Hero from "../components/home/Hero.astro";
 
 const featuredProjects = projects.filter((project) => project.featured);
 const moreProjects = projects.filter((project) => !project.featured);
@@ -90,50 +92,12 @@ const projectCaseLinks: Record<string, string> = {
     </nav>
   </header>
 
+  <Orb />
+
   <main>
-    <section class="hero section">
-      <div class="container hero-inner">
-        <div class="hero-content">
-          <div class="hero-media hero-media-mobile">
-            <dotlottie-player
-              src="/animations/home-animation.lottie"
-              background="transparent"
-              speed="1"
-              loop
-              autoplay
-            ></dotlottie-player>
-          </div>
+    <Hero />
+    <section id="work" style="min-height:100vh"></section>
 
-          <p class="hero-name">Bruno Amorim</p>
-          <h1>UX and Product Designer</h1>
-
-          <p class="hero-description">
-            I design UX strategies, interface systems and digital products that
-            turn complex workflows into clear, useful experiences.
-          </p>
-
-          <div class="hero-actions">
-            <a class="button button-primary" href="#projects">View selected work</a>
-            <button type="button" class="button button-secondary" data-open-contact>
-              Get in touch
-            </button>
-            <button type="button" class="button button-secondary" data-open-resume>
-              Download Resume
-            </button>
-          </div>
-        </div>
-
-        <div class="hero-media hero-media-desktop">
-          <dotlottie-player
-            src="/animations/home-animation.lottie"
-            background="transparent"
-            speed="1"
-            loop
-            autoplay
-          ></dotlottie-player>
-        </div>
-      </div>
-    </section>
 
     <div class="container">
       <a href="/chat" class="ai-cta">
@@ -328,6 +292,7 @@ const projectCaseLinks: Record<string, string> = {
         </div>
       </div>
     </section>
+    <section id="contact" style="min-height:100vh"></section>
   </main>
 
   <footer class="site-footer section">
