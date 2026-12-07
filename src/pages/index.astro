@@ -9,6 +9,7 @@ import Ask from "../components/home/Ask.astro";
 import Research from "../components/home/Research.astro";
 import About from "../components/home/About.astro";
 import Timeline from "../components/home/Timeline.astro";
+import Contact from "../components/home/Contact.astro";
 
 ---
 
@@ -76,6 +77,7 @@ import Timeline from "../components/home/Timeline.astro";
         </div>
       </div>
     </nav>
+    <span class="progress" id="progress" aria-hidden="true"></span>
   </header>
 
   <Orb />
@@ -89,27 +91,7 @@ import Timeline from "../components/home/Timeline.astro";
     <About />
     <Timeline />
 
-    <section class="contact-cta section">
-      <div class="container">
-        <div class="contact-cta-content">
-          <h2>Let’s work together.</h2>
-          <p>
-            Available for product design, UX strategy and interface systems.
-          </p>
-
-          <div class="hero-actions">
-            <button type="button" class="button button-primary" data-open-contact>
-              Contact Me
-            </button>
-
-            <button type="button" class="button button-secondary" data-open-resume>
-              Download Resume
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section id="contact" style="min-height:100vh"></section>
+    <Contact />
   </main>
 
   <footer class="site-footer section">
@@ -137,7 +119,6 @@ import Timeline from "../components/home/Timeline.astro";
   </footer>
 
   <script>
-    import "@dotlottie/player-component";
     import { initHomeMotion } from "../scripts/home-motion";
     initHomeMotion();
   </script>
@@ -261,8 +242,6 @@ import Timeline from "../components/home/Timeline.astro";
     const menuToggle = document.querySelector(".menu-toggle");
     const mobileMenu = document.querySelector("#mobile-menu");
     const mobileMenuLinks = document.querySelectorAll("#mobile-menu a");
-    const siteHeader = document.querySelector(".site-header");
-    let lastScrollY = window.scrollY;
 
     if (menuToggle && mobileMenu) {
       menuToggle.addEventListener("click", () => {
@@ -306,28 +285,6 @@ import Timeline from "../components/home/Timeline.astro";
         });
       });
     }
-
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!siteHeader) return;
-
-        const currentScrollY = window.scrollY;
-        const isMenuOpen =
-          menuToggle?.getAttribute("aria-expanded") === "true";
-
-        if (isMenuOpen || currentScrollY < 24) {
-          siteHeader.classList.remove("header-hidden");
-        } else if (currentScrollY > lastScrollY) {
-          siteHeader.classList.add("header-hidden");
-        } else {
-          siteHeader.classList.remove("header-hidden");
-        }
-
-        lastScrollY = currentScrollY;
-      },
-      { passive: true }
-    );
 
     const resumeModal = document.querySelector("#resume-modal");
     const openResumeButtons = document.querySelectorAll("[data-open-resume]");

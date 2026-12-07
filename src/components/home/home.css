@@ -52,7 +52,7 @@ body.home .stage { height: 100vh; display: grid; place-items: center; overflow: 
 body.home .greet { position: relative; text-align: center; margin-top: 340px; }
 body.home .greet h1 { font-size: clamp(48px, 8vw, 104px); font-weight: 700; letter-spacing: -.045em; line-height: 1; }
 body.home .greet p { margin-top: 16px; font-size: clamp(17px, 1.6vw, 21px); color: #a1a1a6; }
-body.home .hint { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #6e6e73; letter-spacing: .06em; }
+body.home .hint { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #8e8e93; letter-spacing: .06em; }
 body.home .lines { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; }
 /* masked reveal: each line is a window; the text slides up from behind its edge */
 body.home .line { position: absolute; overflow: hidden; padding: .08em 0 .14em; font-size: clamp(40px, 6.4vw, 88px); font-weight: 700; letter-spacing: -.045em; line-height: 1.02; max-width: 14ch; }
@@ -206,3 +206,44 @@ body.home .timeline .more { margin-top: 32px; padding-left: 44px; }
   body.home .row { grid-template-columns: 1fr; gap: 4px; }
   body.home .row .role { text-align: left; }
 }
+
+/* ---------- contact: the orb comes back ---------- */
+body.home .contact { color: #f5f5f7; min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 0 24px; }
+body.home .contact h2 { font-size: clamp(52px, 9vw, 128px); font-weight: 700; letter-spacing: -.05em; line-height: .98; }
+body.home .contact p { color: #a1a1a6; font-size: 21px; margin-top: 36px; }
+body.home .contact .actions { display: flex; gap: 12px; justify-content: center; margin-top: 40px; flex-wrap: wrap; }
+body.home .site-footer { color: #86868b; }
+body.home .site-footer .footer-inner { border-top-color: #1d1d1f; }
+body.home .site-footer .footer-name { color: #f5f5f7; }
+
+/* ---------- nav: transparent over the dark, frosted glass on the light page ---------- */
+body.home .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 40; background: transparent; border-bottom-color: transparent;
+  backdrop-filter: none; -webkit-backdrop-filter: none; color: #f5f5f7; transition: background .5s, color .5s, border-color .5s; }
+body.home .site-header.glass { background: rgba(247, 247, 242, .72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); color: #111; border-bottom-color: rgba(0, 0, 0, .08); }
+body.home .site-header .progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; transform-origin: left; transform: scaleX(0);
+  background: linear-gradient(90deg, #c4b5fd, #7dd3fc, #f9a8d4); opacity: 0; transition: opacity .5s; }
+body.home .site-header.glass .progress { opacity: 1; }
+
+/* ---------- reduced motion: no pins or scrubbing; everything sits in place ---------- */
+body.home.static { background: #f7f7f2; }
+body.home.static .site-header { background: rgba(247, 247, 242, .92); color: #111; border-bottom-color: rgba(0, 0, 0, .08); }
+/* the orb moves into the hero (see initHomeMotion) and sits still behind the greeting */
+body.home.static .orb-wrap { position: absolute; inset: 0 0 auto; height: 100vh; }
+body.home.static .stage { position: relative; background: #000; height: auto; min-height: 100vh; padding: 120px 24px; display: block; text-align: center; }
+body.home.static .greet, body.home.static .lines { position: relative; z-index: 1; }
+body.home.static .greet { margin-top: 300px; }
+body.home.static .lines { visibility: visible; display: block; margin-top: 64px; }
+body.home.static .line { position: static; margin: 0 auto; }
+body.home.static .hint { display: none; }
+body.home.static .work { color: #111; }
+body.home.static .work .sub { color: #5f5f5f; }
+body.home.static .contact, body.home.static .site-footer { background: #000; }
+body.home.static .about .w { opacity: 1; }
+body.home.static .row { opacity: 1; }
+/* nav links follow the header's colour: soft white over the dark, grey on the glass */
+body.home .site-header .desktop-nav a, body.home .site-header .desktop-nav .nav-link-button { color: #f5f5f7cc; }
+body.home .site-header .desktop-nav a:hover, body.home .site-header .desktop-nav .nav-link-button:hover { color: #fff; }
+body.home .site-header.glass .desktop-nav a, body.home .site-header.glass .desktop-nav .nav-link-button,
+body.home.static .site-header .desktop-nav a, body.home.static .site-header .desktop-nav .nav-link-button { color: #5f5f5f; }
+body.home .site-header.glass .desktop-nav a:hover, body.home .site-header.glass .desktop-nav .nav-link-button:hover,
+body.home.static .site-header .desktop-nav a:hover, body.home.static .site-header .desktop-nav .nav-link-button:hover { color: #111; }

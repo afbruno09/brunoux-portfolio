@@ -215,27 +215,70 @@ function askQuestions(): string[] {
   catch { return []; }
 }
 
+/** Glass nav on the light page (Work to Contact) and a progress line for the whole page. */
+export function initNav(): void {
+  ScrollTrigger.create({
+    trigger: "#work", start: "top 15%", endTrigger: "#contact", end: "top 40%",
+    toggleClass: { targets: ".site-header", className: "glass" },
+    refreshPriority: -1, // spans the gallery pin, like orb-rest
+  });
+  gsap.to("#progress", { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.3 } });
+}
+
+/** Fine pointer only: the orb leans toward the cursor and brightens over buttons. */
+export function initOrbCursor(): void {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const ox = gsap.quickTo("#orbFollow", "x", { duration: 1.2, ease: "power3" });
+  const oy = gsap.quickTo("#orbFollow", "y", { duration: 1.2, ease: "power3" });
+  addEventListener("pointermove", (e) => { ox((e.clientX / innerWidth - 0.5) * 80); oy((e.clientY / innerHeight - 0.5) * 80); });
+  document.querySelectorAll(".btn, .ask-card").forEach((b) => {
+    b.addEventListener("pointerenter", () => gsap.to("#orbFollow", { filter: "brightness(1.35) saturate(1.2)", duration: 0.4 }));
+    b.addEventListener("pointerleave", () => gsap.to("#orbFollow", { filter: "brightness(1) saturate(1)", duration: 0.6 }));
+  });
+}
+
 /** Entry point for every scroll and cursor effect on the home page. */
 export function initHomeMotion(): void {
   gsap.registerPlugin(ScrollTrigger);
   // exposed for the browser tests (tests/e2e/home.spec.ts) and for debugging in devtools
   (window as unknown as { ScrollTrigger: typeof ScrollTrigger }).ScrollTrigger = ScrollTrigger;
-  initHero();
-  initMasks();
-  initOrbTransitions();
-  initWorkHeading();
-  initGallery();
-  initCursor();
+
+  // panels open with or without motion
   initProjectsToggle();
-  initAsk(askQuestions());
-  initResearch();
-  initAbout();
-  initTimeline();
   const tlToggle = document.querySelector<HTMLElement>("#timeline-toggle");
   if (tlToggle) refreshOnToggle(tlToggle, { open: "See less", closed: "See more" });
+
+  const mm = gsap.matchMedia();
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    initHero();
+    initMasks();
+    initOrbTransitions();
+    initWorkHeading();
+    initGallery();
+    initCursor();
+    initAsk(askQuestions());
+    initResearch();
+    initAbout();
+    initTimeline();
+    initNav();
+    initOrbCursor();
+    // triggers were created by section, not in page order: re-measure top to bottom so later ones include earlier pins
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  });
+  // reduced motion: no pins, scrubbing, cursor effects or typing; every section simply sits in place
+  mm.add("(prefers-reduced-motion: reduce)", () => {
+    document.body.classList.add("static");
+    const orb = document.querySelector(".orb-wrap");
+    const home = orb?.parentElement;
+    if (orb) document.querySelector("#stage")?.prepend(orb);
+    document.querySelectorAll("#tl .row").forEach((r) => r.classList.add("on"));
+    return () => {
+      document.body.classList.remove("static");
+      if (orb && home) home.prepend(orb);
+    };
+  });
+
   // late images and fonts change the page height after load
   addEventListener("load", () => ScrollTrigger.refresh());
-  // triggers were created by section, not in page order: re-measure top to bottom so later ones include earlier pins
-  ScrollTrigger.sort();
-  ScrollTrigger.refresh();
 }

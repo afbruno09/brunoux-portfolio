@@ -94,7 +94,7 @@ test.describe("orb and hero", () => {
   test("orb keeps resting below the gallery", async ({ page }) => {
     onDesktop("orb rest past pins");
     await open(page);
-    for (const sel of [".ask", "#research", "#tl"]) {
+    for (const sel of [".ask", "#research", "#statement"]) {
       await jump(page, (await topOf(page, sel)) + 100, 800);
       await expect(page.locator("body"), sel).toHaveClass(/orb-rest/);
     }
@@ -260,5 +260,59 @@ test.describe("about and timeline", () => {
     const grow = await page.evaluate(() => document.querySelector("#timeline-extra")!.getBoundingClientRect().height);
     expect(grow).toBeGreaterThan(50);
     expect(Math.abs((await contactStart()) - before - grow)).toBeLessThanOrEqual(4);
+  });
+});
+
+test.describe("ending, nav and fallbacks", () => {
+  test("modals open and close", async ({ page }) => {
+    onDesktop("modals");
+    await open(page);
+    await page.locator("#contact [data-open-contact]").click();
+    await expect(page.locator("#contact-modal")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#contact-modal")).toBeHidden();
+    await jump(page, 0, 600);
+    await page.locator(".desktop-nav [data-open-resume]").click();
+    await expect(page.locator("#resume-modal")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#resume-modal")).toBeHidden();
+  });
+
+  test("glass nav", async ({ page }) => {
+    onDesktop("glass nav");
+    await open(page);
+    await expect(page.locator(".site-header")).not.toHaveClass(/glass/);
+    await jump(page, (await topOf(page, "#research")) + 100, 800);
+    await expect(page.locator(".site-header")).toHaveClass(/glass/);
+    await expect(page.locator(".site-header #progress")).toHaveCount(1);
+  });
+
+  test("together descender", async ({ page }) => {
+    await open(page);
+    const pb = await page.locator(".contact .grad").evaluate((e) => parseFloat(getComputedStyle(e).paddingBottom));
+    expect(pb).toBeGreaterThan(0);
+  });
+
+  test("reduced motion shows everything statically", async ({ page }) => {
+    test.skip(test.info().project.name !== "reduced", "reduced-motion project only");
+    await open(page);
+    await expect(page.locator(".pin-spacer")).toHaveCount(0);
+    for (const line of await page.locator(".line").all()) await expect(line).toBeVisible();
+    const ops = await page.locator(".about .w").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+    expect(ops.every((o) => o === "1")).toBe(true);
+    // the hero stays dark behind its light text; the rest of the page is light
+    const heroBg = await page.locator("#stage").evaluate((e) => getComputedStyle(e).backgroundColor);
+    expect(heroBg).toBe("rgb(0, 0, 0)");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(247, 247, 242)");
+    // the one orb still shows, still, inside the dark hero
+    await expect(page.locator("#stage .orb")).toBeVisible();
+  });
+
+  test("mobile gallery swipes", async ({ page }) => {
+    test.skip(test.info().project.name !== "mobile", "mobile project only");
+    await open(page);
+    expect(await page.locator("#htrack").evaluate((e) => getComputedStyle(e).overflowX)).toBe("auto");
+    expect(await page.evaluate(() => (window as any).ScrollTrigger.getAll().some((t: any) => t.pin && t.trigger?.id === "hpin"))).toBe(false);
+    await expect(page.locator("#pill")).toBeHidden();
   });
 });
