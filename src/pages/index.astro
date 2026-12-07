@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { navigationLinks } from "../data/navigation";
 import { projects } from "../data/projects";
 import { timelineItems } from "../data/timeline";
+import "../components/home/home.css";
 
 const featuredProjects = projects.filter((project) => project.featured);
 const moreProjects = projects.filter((project) => !project.featured);
@@ -26,6 +27,7 @@ const projectCaseLinks: Record<string, string> = {
 <BaseLayout
   title="Bruno Amorim — Product Designer"
   description="Product Designer focused on UX strategy, interface systems and useful digital products across startups, consultancies and public-service contexts."
+  bodyClass="home"
 >
   <header class="site-header">
     <div class="container header-inner">
@@ -354,6 +356,8 @@ const projectCaseLinks: Record<string, string> = {
 
   <script>
     import "@dotlottie/player-component";
+    import { initHomeMotion } from "../scripts/home-motion";
+    initHomeMotion();
   </script>
 
   <div

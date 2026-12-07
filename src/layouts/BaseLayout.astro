@@ -6,12 +6,14 @@ type Props = {
   title?: string;
   description?: string;
   image?: string;
+  bodyClass?: string;
 };
 
 const {
   title = "Bruno Amorim — Product Designer",
   description = "Product Designer focused on UX strategy, interface systems and useful digital products across startups, consultancies and public-service contexts.",
   image,
+  bodyClass,
 } = Astro.props;
 ---
 
@@ -33,7 +35,7 @@ const {
     <link rel="icon" href="/favicon.svg" />
   </head>
 
-  <body>
+  <body class={bodyClass}>
     <slot />
   </body>
 </html>
