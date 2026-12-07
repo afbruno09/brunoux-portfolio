@@ -99,6 +99,25 @@ export function initGallery(): void {
     },
   });
 
+  // Keyboard: focusing a card makes the browser scroll the clipped row sideways, which would
+  // leave the gallery shifted. Undo that and scroll the page to where the pin centres the card.
+  const pin = document.querySelector<HTMLElement>("#hpin")!;
+  cards.forEach((card) => {
+    card.addEventListener("focus", () => {
+      if (!card.matches(":focus-visible")) return; // mouse and touch focus: the card is already where the pointer is
+      const settle = () => {
+        pin.scrollLeft = 0;
+        track.scrollLeft = 0;
+        const st = slide.scrollTrigger!;
+        // progress at which the track's x puts this card's centre at the viewport's centre
+        const p = gsap.utils.clamp(0, 1, (card.offsetLeft + card.offsetWidth / 2 - innerWidth / 2) / travel());
+        scrollTo({ top: st.start + (st.end - st.start) * p, behavior: "instant" });
+      };
+      settle();
+      requestAnimationFrame(settle); // the browser's own focus scroll can land after this handler
+    });
+  });
+
   const dim = { scale: 0.82, filter: "brightness(.72) saturate(.8)" };
   cards.forEach((card) => {
     const along = { trigger: card, containerAnimation: slide, start: "left right", end: "right left", scrub: true };
