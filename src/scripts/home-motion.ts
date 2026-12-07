@@ -74,62 +74,54 @@ export function initWorkHeading(): void {
 }
 
 /**
- * Gallery (above 820px): the section pins and vertical scroll moves the row sideways.
- * Each card swings in from a slight 3D angle, is full size at the centre, then swings away;
- * its cover drifts against the motion and its glass caption rises in as it arrives.
+ * Gallery: a real horizontal row that never holds the page. Scrolling with the cursor away from it
+ * moves the page as usual; with the cursor over it, the wheel glides the row sideways, and once the
+ * row reaches either end the wheel carries on scrolling the page. Phones swipe it natively.
+ * As the row moves, each card swings in from a slight 3D angle, is full size at the centre and
+ * swings away on the other side; its cover drifts against the motion and its caption rises in.
  */
 export function initGallery(): void {
   const track = document.querySelector<HTMLElement>("#htrack");
   const now = document.querySelector<HTMLElement>("#hNow");
-  if (!track || !now || !matchMedia("(min-width: 821px)").matches) return;
+  if (!track || !now) return;
   const cards = gsap.utils.toArray<HTMLElement>(".hcard");
   const counted = cards.length - 1; // the last card is "+N more", not a project
-  document.querySelector("#hpin")!.classList.add("is-pinned");
+  const max = () => track.scrollWidth - track.clientWidth;
 
-  const travel = () => track.scrollWidth - innerWidth;
-  const slide = gsap.to(track, {
-    x: () => -travel(),
-    ease: "none",
-    scrollTrigger: {
-      trigger: "#hpin", pin: true, start: "top top", end: () => "+=" + travel(), scrub: 0.7, invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        gsap.set("#hFill", { scaleX: self.progress });
-        now.textContent = String(Math.min(counted, Math.round(self.progress * (cards.length - 1)) + 1)).padStart(2, "0");
-      },
-    },
-  });
-
-  // Keyboard: focusing a card makes the browser scroll the clipped row sideways, which would
-  // leave the gallery shifted. Undo that and scroll the page to where the pin centres the card.
-  const pin = document.querySelector<HTMLElement>("#hpin")!;
-  cards.forEach((card) => {
-    card.addEventListener("focus", () => {
-      if (!card.matches(":focus-visible")) return; // mouse and touch focus: the card is already where the pointer is
-      const settle = () => {
-        pin.scrollLeft = 0;
-        track.scrollLeft = 0;
-        const st = slide.scrollTrigger!;
-        // progress at which the track's x puts this card's centre at the viewport's centre
-        const p = gsap.utils.clamp(0, 1, (card.offsetLeft + card.offsetWidth / 2 - innerWidth / 2) / travel());
-        scrollTo({ top: st.start + (st.end - st.start) * p, behavior: "instant" });
-      };
-      settle();
-      requestAnimationFrame(settle); // the browser's own focus scroll can land after this handler
+  // the swing, driven by where each card sits relative to the centre of the screen
+  const render = () => {
+    const cx = innerWidth / 2, reach = innerWidth * 0.75;
+    cards.forEach((card) => {
+      const b = card.getBoundingClientRect();
+      const d = gsap.utils.clamp(-1, 1, (b.left + b.width / 2 - cx) / reach); // -1 left … 0 centre … 1 right
+      const t = Math.abs(d), e = t * t * (3 - 2 * t); // smoothstep
+      gsap.set(card, { rotateY: -16 * d, scale: 1 - 0.18 * e, filter: `brightness(${1 - 0.28 * e}) saturate(${1 - 0.2 * e})` });
+      const img = card.querySelector(".himg img");
+      if (img) gsap.set(img, { xPercent: -7 * d });
+      const cap = card.querySelector(".hcap");
+      if (cap) gsap.set(cap, { y: 40 * e, opacity: 1 - gsap.utils.clamp(0, 1, (t - 0.25) * 2) });
     });
-  });
+    const p = max() > 0 ? track.scrollLeft / max() : 0;
+    gsap.set("#hFill", { scaleX: p });
+    now.textContent = String(Math.min(counted, Math.round(p * (cards.length - 1)) + 1)).padStart(2, "0");
+  };
+  let queued = false;
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
+  track.addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  render();
 
-  const dim = { scale: 0.82, filter: "brightness(.72) saturate(.8)" };
-  cards.forEach((card) => {
-    const along = { trigger: card, containerAnimation: slide, start: "left right", end: "right left", scrub: true };
-    gsap.timeline({ scrollTrigger: along })
-      .fromTo(card, { ...dim, rotateY: -16 }, { scale: 1, rotateY: 0, filter: "brightness(1) saturate(1)", ease: "power2.out", duration: 1 })
-      .to(card, { ...dim, rotateY: 16, ease: "power2.in", duration: 1 });
-    const img = card.querySelector(".himg img");
-    if (img) gsap.fromTo(img, { xPercent: -7 }, { xPercent: 7, ease: "none", scrollTrigger: { ...along } });
-    const cap = card.querySelector(".hcap");
-    if (cap) gsap.fromTo(cap, { y: 40, opacity: 0 }, { y: 0, opacity: 1, ease: "power3.out",
-      scrollTrigger: { trigger: card, containerAnimation: slide, start: "left 75%", end: "center 55%", scrub: true } });
-  });
+  // the wheel over the row browses it; at either end the event is left alone so the page scrolls on
+  let target = track.scrollLeft;
+  track.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { target = track.scrollLeft; return; } // trackpad sideways swipe: native
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+    const from = gsap.isTweening(track) ? target : track.scrollLeft;
+    if ((dy > 0 && from >= max() - 1) || (dy < 0 && from <= 1)) return; // at the end: let the page scroll
+    e.preventDefault();
+    target = gsap.utils.clamp(0, max(), from + dy * 1.2);
+    gsap.to(track, { scrollLeft: target, duration: 0.6, ease: "power3.out", overwrite: true });
+  }, { passive: false });
 }
 
 /** Fine pointer only: a "View case" pill follows the cursor over project cards. */

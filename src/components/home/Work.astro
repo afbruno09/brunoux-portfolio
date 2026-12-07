@@ -12,12 +12,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
     <p class="sub">Case studies across product design, UX strategy, interface systems and digital experiences.</p>
   </div>
 
-  <!-- the section pins and the projects glide sideways as you scroll (a swipe row on phones) -->
+  <!-- the row never holds the page: scroll over it to browse sideways (swipe on phones) -->
   <div class="hpin" id="hpin">
     <div class="wrap hmeta" aria-hidden="true">
       <span class="hcount"><b id="hNow">01</b> / {pad(featured.length)}</span>
       <span class="hbar"><i id="hFill"></i></span>
-      <span class="hhint">Keep scrolling →</span>
+      <span class="hhint">Scroll over the projects to browse →</span>
     </div>
     <div class="htrack" id="htrack">
       {featured.map((p, i) => (

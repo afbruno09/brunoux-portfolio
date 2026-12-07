@@ -60,12 +60,12 @@ Bruno handed over the technical choice. Approach 1 is Claude's call, stated in t
 
 **2. Selected work**
 - The heading has no background of its own. It rises out of the dark, and its text colour shifts to dark as the orb turns light.
-- **Horizontal gallery** (v19; it replaces the stacking cards, which Bruno felt took too much vertical scroll). Below the heading, the gallery pins and vertical scroll moves the row of projects sideways, about one card-width of scroll per project.
-- Above the row: a counter ("02 / 04"), a gradient progress line, and a "Keep scrolling →" hint.
+- **Horizontal gallery** (v19; it replaces the stacking cards, which Bruno felt took too much vertical scroll). **Revised in the build (2026-12-07, Bruno): the gallery never holds the page.** Scrolling with the cursor away from the row scrolls the page as normal. With the cursor over the row, the wheel glides it sideways, and once the row reaches either end the wheel carries on scrolling the page. Trackpad sideways swipes are native.
+- Above the row: a counter ("02 / 04"), a gradient progress line, and a "Scroll over the projects to browse →" hint.
 - Cards are wide (min(64vw, 920px)) and use the cover as a full-bleed image, with a frosted-glass caption (number · category, title, summary, "View case ›").
-- Motion, scrubbed by the scroll: each card swings in from a slight 3D angle (rotateY -16°, scale 0.82, dimmed), is full size and full colour at the centre, then swings out the other way. Its cover drifts against the motion (parallax), and its caption rises in as it arrives. On hover the cover zooms to 1.04 and the "View case →" pill follows the cursor (fine pointer only).
+- Motion, driven by the row's position: each card swings in from a slight 3D angle (rotateY -16°, scale 0.82, dimmed), is full size and full colour at the centre, then swings out the other way. Its cover drifts against the motion (parallax), and its caption rises in as it arrives. On hover the cover zooms to 1.04 and the "View case →" pill follows the cursor (fine pointer only).
 - The last card, dark with an aurora, reads "+5 more projects", lists DUX · Pet Mimo · Blam · Gerador de Simulados · Simplify, and has a "View all projects →" button (which opens the existing expand panel or a listing).
-- Below 820px wide, and with reduced motion, there is no pin: it becomes a native swipeable row that snaps to each card.
+- On phones it is a native swipeable row that snaps to each card. Keyboard focus brings a card into view.
 
 **3. AI assistant banner**
 - Moved from above the work to below it, linking to `/chat`; it grows slightly as it scrolls in.

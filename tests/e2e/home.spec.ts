@@ -113,13 +113,23 @@ test.describe("orb and hero", () => {
   });
 });
 
-/** The pinned gallery's ScrollTrigger: start, end and the track's travel distance. */
-const galleryPin = (page: Page) =>
-  page.evaluate(() => {
-    const t = (window as any).ScrollTrigger.getAll().find((s: any) => s.pin && s.trigger?.id === "hpin");
-    const track = document.querySelector<HTMLElement>("#htrack")!;
-    return { start: t.start as number, end: t.end as number, travel: track.scrollWidth - innerWidth };
-  });
+/** Put the mouse over the middle of the gallery row and wheel by dy, n times. */
+const wheelOverGallery = async (page: Page, dy: number, n = 1) => {
+  const box = (await page.locator("#htrack").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < n; i++) { await page.mouse.wheel(0, dy); await page.waitForTimeout(120); }
+  await page.waitForTimeout(900);
+};
+const trackScroll = (page: Page) => page.evaluate(() => {
+  const t = document.querySelector<HTMLElement>("#htrack")!;
+  return { left: t.scrollLeft, max: t.scrollWidth - t.clientWidth, y: scrollY };
+});
+/** Scroll the page so the gallery row sits in the middle of the screen. */
+const toGallery = async (page: Page) => {
+  const top = await topOf(page, "#htrack");
+  const h = await page.evaluate(() => document.querySelector("#htrack")!.getBoundingClientRect().height);
+  await jump(page, top + h / 2 - page.viewportSize()!.height / 2, 1200);
+};
 
 test.describe("work gallery", () => {
   test("cards link to cases", async ({ page }) => {
@@ -129,41 +139,76 @@ test.describe("work gallery", () => {
     await expect(page.locator(".hmore .hmore-n")).toHaveText("+5");
   });
 
-  test("gallery pins and counts", async ({ page }) => {
-    onDesktop("gallery pin");
+  test("gallery never holds the page", async ({ page }) => {
     await open(page);
-    const g = await galleryPin(page);
-    await jump(page, g.start + 0.35 * (g.end - g.start));
-    await expect(page.locator("#hNow")).toHaveText("02");
+    expect(await page.evaluate(() => (window as any).ScrollTrigger.getAll().some((t: any) => t.pin && t.trigger?.id === "hpin"))).toBe(false);
+  });
+
+  test("wheel over the gallery browses it sideways", async ({ page }) => {
+    onDesktop("gallery wheel");
+    await open(page);
+    await toGallery(page);
+    const before = await trackScroll(page);
+    await wheelOverGallery(page, 120, 6);
+    const after = await trackScroll(page);
+    expect(after.left).toBeGreaterThan(before.left + 300);
+    expect(Math.abs(after.y - before.y)).toBeLessThan(2); // the page stayed put
+    await expect(page.locator("#hNow")).not.toHaveText("01");
+  });
+
+  test("wheel away from the gallery keeps scrolling the page", async ({ page }) => {
+    onDesktop("page wheel");
+    await open(page);
+    await toGallery(page);
+    const before = await trackScroll(page);
+    await page.mouse.move(20, 20); // over the header, not the row
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(900);
+    const after = await trackScroll(page);
+    expect(after.y).toBeGreaterThan(before.y + 300);
+    expect(after.left).toBe(before.left);
+  });
+
+  test("at the end of the row the wheel carries on down the page", async ({ page }) => {
+    onDesktop("gallery end");
+    await open(page);
+    await toGallery(page);
+    await page.evaluate(() => { const t = document.querySelector<HTMLElement>("#htrack")!; t.scrollLeft = t.scrollWidth; });
+    await page.waitForTimeout(400);
+    const before = await trackScroll(page);
+    await wheelOverGallery(page, 300, 2);
+    expect((await trackScroll(page)).y).toBeGreaterThan(before.y + 200);
+  });
+
+  test("cards swing: the centred card is full size, its neighbours are angled", async ({ page }) => {
+    onDesktop("gallery swing");
+    await open(page);
+    await toGallery(page);
     const s = await page.evaluate(() => {
       const cx = innerWidth / 2;
-      const card = [...document.querySelectorAll<HTMLElement>(".hcard")].sort((a, b) => {
-        const d = (e: HTMLElement) => Math.abs(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2 - cx);
-        return d(a) - d(b);
-      })[0];
-      const m = new DOMMatrixReadOnly(getComputedStyle(card).transform);
-      return Math.hypot(m.a, m.b, m.c);
+      const cards = [...document.querySelectorAll<HTMLElement>(".hcard")].map((e) => {
+        const b = e.getBoundingClientRect(); const m = new DOMMatrixReadOnly(getComputedStyle(e).transform);
+        return { d: Math.abs(b.left + b.width / 2 - cx), scale: Math.hypot(m.m11, m.m12, m.m13) };
+      }).sort((a, b) => a.d - b.d);
+      return [cards[0].scale, cards[1].scale];
     });
-    expect(s).toBeGreaterThan(0.97);
-    expect(s).toBeLessThanOrEqual(1.001);
+    expect(s[0]).toBeGreaterThan(0.97);
+    expect(s[1]).toBeLessThan(0.95);
   });
 
-  test("gallery state after jump", async ({ page }) => {
-    onDesktop("gallery jump");
+  test("keyboard focus brings a card into view", async ({ page }) => {
+    onDesktop("gallery focus");
     await open(page);
-    await jump(page, await topOf(page, "#contact"));
-    const g = await galleryPin(page);
-    await jump(page, g.start);
-    await expect(page.locator("#hNow")).toHaveText("01");
-  });
-
-  test("resize recalculates gallery", async ({ page }) => {
-    onDesktop("gallery resize");
-    await open(page);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.waitForTimeout(1200);
-    const g = await galleryPin(page);
-    expect(Math.abs(g.end - g.start - g.travel)).toBeLessThanOrEqual(2);
+    await page.locator(".hcard").nth(3).focus();
+    await page.waitForTimeout(1500);
+    const r = await page.locator(".hcard").nth(3).evaluate((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, w: innerWidth, t: b.top, bot: b.bottom, h: innerHeight }; });
+    expect(r.l).toBeGreaterThanOrEqual(0);
+    expect(r.r).toBeLessThanOrEqual(r.w);
+    expect(r.t).toBeGreaterThanOrEqual(0);
+    expect(r.bot).toBeLessThanOrEqual(r.h);
+    // the row scrolls itself; the clipped wrapper around it must never be scrolled sideways
+    expect(await page.evaluate(() => document.querySelector("#hpin")!.scrollLeft)).toBe(0);
+    await expect(page.locator("#hNow")).toHaveText("04");
   });
 
   test("more card opens the full list", async ({ page }) => {

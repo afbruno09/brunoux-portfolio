@@ -81,17 +81,19 @@ body.home .work { color: #f5f5f7; padding: 24px 0 80px; }
 body.home .work h2 { font-size: clamp(40px, 6vw, 80px); font-weight: 700; letter-spacing: -.04em; text-align: center; }
 body.home .work .sub { text-align: center; color: #8a8a8f; margin-top: 12px; font-size: 19px; }
 body.home { --cw: min(64vw, 920px); }
-body.home .hpin { position: relative; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 28px; overflow: hidden; }
+body.home .hpin { position: relative; display: flex; flex-direction: column; gap: 28px; padding: 56px 0 0; }
 body.home .hmeta { display: flex; align-items: center; gap: 20px; width: 100%; }
 body.home .hcount { font-size: 14px; color: #86868b; font-variant-numeric: tabular-nums; }
 body.home .hcount b { color: #111; font-weight: 600; }
 body.home .hbar { flex: 1; height: 2px; background: #d9d9cf; border-radius: 2px; overflow: hidden; }
 body.home .hbar i { display: block; height: 100%; background: linear-gradient(90deg, #7c6cff, #2f5bff, #7dd3fc); transform-origin: left; transform: scaleX(0); }
 body.home .hhint { font-size: 13px; color: #86868b; }
-/* without the pin (phones, reduced motion) it is a normal swipeable row that snaps to each card */
+/* a real horizontal scroller: the wheel browses it on hover (desktop), fingers swipe and snap to each card (phones) */
 body.home .htrack { display: flex; gap: 3vw; padding: 0 calc((100vw - var(--cw)) / 2); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; perspective: 1600px; }
 body.home .htrack::-webkit-scrollbar { display: none; }
-body.home .hpin.is-pinned .htrack { overflow: visible; scroll-snap-type: none; }
+@media (hover: hover) and (pointer: fine) { body.home .htrack { scroll-snap-type: none; } }
+/* room above and below for the cards shadow and the 3D swing */
+body.home .htrack { padding-top: 24px; padding-bottom: 96px; margin: -24px 0 -56px; }
 body.home .hcard { flex: none; position: relative; width: var(--cw); height: min(64vh, 620px); border-radius: 32px; overflow: hidden; scroll-snap-align: center;
   background: #e8e8e0; color: #111; text-decoration: none; box-shadow: 0 40px 80px -30px rgba(17, 17, 40, .35); will-change: transform; border: 0; font: inherit; text-align: left; cursor: pointer; }
 body.home.has-pill .hcard:not(.hmore) { cursor: none; }
