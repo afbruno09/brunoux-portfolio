@@ -165,6 +165,17 @@ export function initAsk(questions: string[]): void {
   ScrollTrigger.create({ trigger: ".ask", start: "top 75%", once: true, onEnter: () => void loop() });
 }
 
+/** Research: the dissertation panel rises in; each row's hairline draws across, then its text follows. */
+export function initResearch(): void {
+  gsap.from(".r-feature", { y: 60, opacity: 0, scale: 0.97, duration: 1.1, ease: "power3.out",
+    scrollTrigger: { trigger: ".r-feature", start: "top 85%", toggleActions: "play none none reverse" } });
+  gsap.utils.toArray<HTMLElement>(".r-row").forEach((row) => {
+    gsap.timeline({ scrollTrigger: { trigger: row, start: "top 85%", toggleActions: "play none none reverse" } })
+      .from(row.querySelector(".r-line"), { scaleX: 0, duration: 0.9, ease: "power3.inOut" })
+      .from(row.querySelectorAll(".r-label, .r-title, .r-meta, .r-cta"), { y: 24, opacity: 0, stagger: 0.08, duration: 0.7, ease: "power3.out" }, "-=.45");
+  });
+}
+
 /** Questions for the banner, rendered by Ask.astro from src/data/chatSuggestions.ts. */
 function askQuestions(): string[] {
   try { return JSON.parse(document.querySelector<HTMLElement>(".ask-input")?.dataset.questions ?? "[]"); }
@@ -184,6 +195,7 @@ export function initHomeMotion(): void {
   initCursor();
   initProjectsToggle();
   initAsk(askQuestions());
+  initResearch();
   // triggers were created by section, not in page order: re-measure top to bottom so later ones include earlier pins
   ScrollTrigger.sort();
   ScrollTrigger.refresh();

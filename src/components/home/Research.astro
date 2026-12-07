@@ -1,0 +1,32 @@
+---
+import { research } from "../../data/research";
+const feature = research.find((r) => r.kind === "masters");
+const rows = research.filter((r) => r.kind !== "masters" && r.href);
+---
+<section class="research" id="research">
+  <div class="wrap">
+    <p class="eyebrow">Research</p>
+    <h2 class="mask"><span>Design, studied.</span></h2>
+    <p class="r-intro">Alongside product work, I research the semiotics of interface design at PUC-SP, from a Peircean perspective.</p>
+
+    {feature && (
+      <div class="r-feature">
+        <p class="r-label">{feature.label}</p>
+        <p class="r-title" lang="pt-BR">{feature.title}</p>
+        <p class="r-meta">{feature.meta}</p>
+      </div>
+    )}
+
+    <div class="r-list">
+      {rows.map((r) => (
+        <a class="r-row" href={r.href} target="_blank" rel="noreferrer">
+          <span class="r-line" aria-hidden="true"></span>
+          <p class="r-label">{r.label}</p>
+          <p class="r-title" lang={r.kind === "talk" ? "pt-BR" : undefined}>{r.title}</p>
+          <p class="r-meta">{r.meta}</p>
+          <span class="r-cta">{r.cta}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

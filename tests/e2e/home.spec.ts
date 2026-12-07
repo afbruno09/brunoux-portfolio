@@ -194,3 +194,29 @@ test.describe("ask banner", () => {
     expect(en).toEqual(SUGGESTIONS);
   });
 });
+
+test.describe("research", () => {
+  test("research links", async ({ page }) => {
+    await open(page);
+    const hrefs = await page.locator("#research a.r-row").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+    expect(hrefs).toEqual(["https://doi.org/10.5281/zenodo.21114139", "https://www.youtube.com/live/mTJJ1JZS2wg?t=22111"]);
+    await expect(page.locator("#research a.r-row").first()).toHaveAttribute("target", "_blank");
+  });
+
+  test("research shows the dissertation", async ({ page }) => {
+    await open(page);
+    const feature = page.locator("#research .r-feature");
+    await expect(feature).toContainText("A semiótica do design de interfaces persuasivas: uma perspectiva peirceana");
+    await expect(feature).toContainText("Winfried Nöth");
+    await expect(feature).toContainText("CNPq");
+  });
+
+  test("nav has research", async ({ page }) => {
+    await open(page);
+    const labels = (await page.locator(".desktop-nav li").allTextContents()).map((t) => t.trim());
+    const i = labels.indexOf("Research");
+    expect(i).toBeGreaterThan(0);
+    expect(labels[i - 1]).toBe("Projects");
+    expect(labels[i + 1]).toBe("About");
+  });
+});

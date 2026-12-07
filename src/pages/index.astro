@@ -7,6 +7,7 @@ import Orb from "../components/home/Orb.astro";
 import Hero from "../components/home/Hero.astro";
 import Work from "../components/home/Work.astro";
 import Ask from "../components/home/Ask.astro";
+import Research from "../components/home/Research.astro";
 
 const visibleTimelineItems = timelineItems.filter((item) => item.visibleOnHome);
 const hiddenTimelineItems = timelineItems.filter((item) => !item.visibleOnHome);
@@ -86,6 +87,7 @@ const hiddenTimelineItems = timelineItems.filter((item) => !item.visibleOnHome);
 
 
     <Ask />
+    <Research />
 
     <section class="about-preview section">
       <div class="container">

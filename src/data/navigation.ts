@@ -4,6 +4,10 @@ export const navigationLinks = [
     href: "#projects",
   },
   {
+    label: "Research",
+    href: "/#research",
+  },
+  {
     label: "About",
     href: "/about",
   },
