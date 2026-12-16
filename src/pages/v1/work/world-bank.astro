@@ -1,0 +1,247 @@
+---
+import ProjectCase from "../../../layouts/ProjectCase.astro";
+
+const project = {
+  title: "World Bank / Ministry of Labor",
+  client: "World Bank + Ministry of Labor",
+  year: "2025–2026",
+  role: "Product Designer, IA & Product Strategy",
+  platform: "Web platform",
+  summary:
+    "A strategic prototype for Portal Emprega Brasil, created with the World Bank team to unify fragmented employment, training, career guidance and public support services into one coherent platform.",
+
+  heroImage: "/images/world-bank/cover-opt.jpg",
+  heroAlt: "Emprega Brasil platform home screen",
+  hideOverview: true,
+
+  challenge: [
+    "Employment-related services were distributed across different systems, making it harder for workers to understand where to start and harder for institutions to coordinate the full journey. The challenge was to organize a platform that could serve workers, companies, schools and social workers without exposing users to the complexity of the ecosystem behind it.",
+  ],
+
+  solution: [],
+
+  sections: [
+    {
+      id: "scan",
+      kind: "scan",
+      eyebrow: "30-second read",
+      scanItems: [
+        {
+          title: "Problem",
+          body: "Employment services scattered across systems — workers couldn't tell where to start, institutions couldn't coordinate the journey.",
+        },
+        {
+          title: "Role",
+          body: "Only designer and technology profile on the team — led IA, product strategy, prototype and handoff logic.",
+        },
+        {
+          title: "4 key decisions",
+          bullets: [
+            "Serve high-intent users first (search up top)",
+            "Create a path for uncertain users (guided assistance)",
+            "Connect 5 services as one journey, not silos",
+            "Hide institutional complexity behind practical choices",
+          ],
+        },
+        {
+          title: "Outcome",
+          body: "Presented to World Bank + Ministry of Labor stakeholders, approved, and taken forward as the foundation for development.",
+        },
+      ],
+    },
+
+    {
+      id: "context",
+      eyebrow: "Challenge",
+      title: "Context and problem",
+      layout: "text-first",
+      content: [
+        "Employment-related services were distributed across different systems, making it harder for workers to understand where to start and harder for institutions to coordinate the full journey. The challenge was to organize a platform that could serve workers, companies, schools and social workers without exposing users to the complexity of the ecosystem behind it.",
+      ],
+    },
+
+    {
+      id: "prototype",
+      kind: "embed",
+      eyebrow: "Evidence — live prototype",
+      title: "See the real Figma file, not a summary slide",
+      content: [
+        "Instead of another static illustration, this section embeds the actual Figma prototype — flows, screens and the full file — so anyone reviewing the case can explore the real work, not a recap of it.",
+      ],
+      embedUrl:
+        "https://www.figma.com/embed?embed_host=share&url=https://www.figma.com/design/AuYgDHbZjpm6PN4bm1QGQ4/Portal-Emprega-Brasil----2026?node-id=80-441",
+      embedTitle: "Portal Emprega Brasil — Figma prototype",
+      ctaHref:
+        "https://www.figma.com/design/AuYgDHbZjpm6PN4bm1QGQ4/Portal-Emprega-Brasil----2026?node-id=80-441",
+      ctaLabel: "Open the Figma file ↗",
+    },
+
+    {
+      id: "architecture",
+      eyebrow: "Architecture",
+      title: "Organizing a complex service ecosystem around user intent",
+      content: [
+        "The architecture separated user intent from institutional complexity. Workers could start from a search, a guided path, or broader exploration, while companies, schools and social workers had clearer roles in the ecosystem — supporting different levels of certainty: immediate action, orientation, or discovery.",
+      ],
+      kind: "diagram",
+      diagramEyebrow: "Platform architecture",
+      diagramTitle: "Four audiences, one service ecosystem",
+      diagramSubtitle:
+        "The product strategy organized multiple institutional responsibilities around a coherent worker journey, without making users navigate the bureaucracy behind the service.",
+      diagramCenter: { title: "Portal Emprega Brasil" },
+      diagramNodes: [
+        { title: "Workers", body: "Find jobs, courses, guidance, and support" },
+        { title: "Companies", body: "Publish jobs and connect with candidates" },
+        { title: "Schools", body: "Manage courses and training opportunities" },
+        { title: "Social workers", body: "Support workers through complex cases" },
+      ],
+    },
+
+    {
+      id: "decisions",
+      kind: "cards",
+      eyebrow: "Key UX decisions",
+      title: "Design decisions that reduced bureaucratic friction",
+      content: [
+        "The home page works as a decision layer: instead of asking users to understand the full service ecosystem upfront, it helps them choose the next best path based on their goal, confidence level and need for support.",
+      ],
+      cards: [
+        {
+          title: "Serve high-intent users first",
+          body: "The job and course search module appears first because some users arrive with a clear task — a direct route to action without institutional content in the way.",
+        },
+        {
+          title: "Create a path for uncertain users",
+          body: "The guided assistance flow supports people who don't yet know whether they need a job, a course, career information, or help from a social worker.",
+        },
+        {
+          title: "Connect services through a journey",
+          body: "Career discovery, qualification, job search, support and progress tracking are connected as one journey instead of separate service silos.",
+        },
+        {
+          title: "Make institutional complexity usable",
+          body: "The interface avoids exposing the full administrative structure — focused on practical choices, so users move from orientation to action with less effort.",
+        },
+      ],
+    },
+
+    {
+      id: "screens",
+      eyebrow: "Product evidence — real screens",
+      title: "Search, guidance, exploration and detail",
+      layout: "image-first",
+      images: [
+        {
+          src: "/images/world-bank/overview-opt.jpg",
+          alt: "Career options screen with occupation search and categories to explore professions",
+          caption: "Career options — search and explore occupations",
+        },
+        {
+          src: "/images/world-bank/search-opt.jpg",
+          alt: "Job search results screen",
+          caption: "Job and course search",
+        },
+        {
+          src: "/images/world-bank/guide-opt.jpg",
+          alt: "SINE office locator and public services screen",
+          caption: "Guided assistance",
+        },
+        {
+          src: "/images/world-bank/explore-opt.jpg",
+          alt: "Featured courses and training opportunities screen",
+          caption: "Explore — service areas",
+        },
+        {
+          src: "/images/world-bank/detail-opt.jpg",
+          alt: "Job detail screen for a design role",
+          caption: "Detail page",
+        },
+        {
+          src: "/images/world-bank/mobile-opt.jpg",
+          alt: "Emprega Brasil screens on mobile",
+          caption: "Mobile — same hierarchy preserved",
+        },
+      ],
+    },
+
+    {
+      id: "journey",
+      kind: "journey",
+      eyebrow: "Journey",
+      title: "Connecting the full journey from career discovery to progress",
+      content: [
+        "The home page, search results, guided assistance, exploration categories and detail pages had to behave as one connected system: discover career paths → choose training → search for jobs → receive support → follow progress.",
+      ],
+      journeyStages: [
+        {
+          stage: "Discover career paths",
+          description:
+            "Understand occupations, interests, and labor market possibilities.",
+        },
+        {
+          stage: "Choose training",
+          description: "Find courses connected to the selected career direction.",
+        },
+        {
+          stage: "Search for jobs",
+          description: "Move from intent to relevant job opportunities.",
+        },
+        {
+          stage: "Receive support",
+          description:
+            "Access assistance when the path requires human guidance.",
+        },
+        {
+          stage: "Follow progress",
+          description: "Keep track of the next steps in the employment journey.",
+        },
+      ],
+    },
+
+    {
+      id: "process",
+      eyebrow: "Process",
+      title: "Using prototypes to align product and stakeholder decisions",
+      layout: "text-first",
+      content: [
+        "As the design and technology reference in the team, I used architecture, flows, interface states and design-system components to support alignment with the World Bank team and Ministry of Labor stakeholders — from sticky-note research through wireframes to the high-fidelity prototype.",
+      ],
+      image: {
+        src: "/images/world-bank/process-opt.jpg",
+        alt: "Process from sticky-note research through wireframes to the high-fidelity prototype",
+      },
+    },
+
+    {
+      id: "outcome",
+      kind: "checklist",
+      eyebrow: "Final outcome",
+      title: "Approved and moved forward for development",
+      content: [
+        "The prototype gave stakeholders a tangible platform vision for unifying employment, training, career guidance and public support services.",
+      ],
+      checklistItems: [
+        {
+          title: "Stakeholder approval",
+          body: "Presented with the World Bank team to Ministry of Labor stakeholders.",
+        },
+        {
+          title: "Development foundation",
+          body: "The proposal moved forward as a basis for implementation discussions.",
+        },
+        {
+          title: "Strategic clarity",
+          body: "Translated fragmented services into one connected platform journey.",
+        },
+      ],
+    },
+  ],
+
+  nextProject: {
+    title: "Comgás",
+    href: "/work/comgas",
+  },
+};
+---
+
+<ProjectCase project={project} />

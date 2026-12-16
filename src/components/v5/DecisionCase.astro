@@ -1,0 +1,97 @@
+---
+/**
+ * Decision-led case page (v5) for data in src/data/cases.ts.
+ * Order follows the hiring research: header + facts, context, role, insight, decisions (each with the road not taken),
+ * evidence gallery, honest results, what I'd measure next.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { cases, type CaseLang } from "../../data/cases";
+import "./v5.css";
+
+type Props = { slug: string; lang: CaseLang };
+const { slug, lang } = Astro.props;
+const cs = cases[slug];
+const L = (x: { en: string; pt: string }) => x[lang];
+const other: CaseLang = lang === "pt" ? "en" : "pt";
+const ui = {
+  en: { back: "← All work", backHref: "/#work", decisions: "Decisions", evidence: "More from the file", next: "Next case", contact: "Email me", skip: "Skip to content" },
+  pt: { back: "← Todos os trabalhos", backHref: "/pt/#work", decisions: "Decisões", evidence: "Mais do arquivo", next: "Próximo case", contact: "Me mande um e-mail", skip: "Pular para o conteúdo" },
+}[lang];
+---
+
+<BaseLayout title={`${L(cs.h1)} — Bruno Amorim`} description={L(cs.lead)} lang={lang === "pt" ? "pt-BR" : "en"} bodyClass="v5 case-page">
+  <a class="skip" href="#main">{ui.skip}</a>
+  <header class="top lined" id="top">
+    <a class="name" href={lang === "pt" ? "/pt/" : "/"}><i></i>Bruno Amorim</a>
+    <nav><a href={ui.backHref}>{ui.back}</a></nav>
+    <a class="lang" href={cs.href[other]} hreflang={other === "pt" ? "pt-BR" : "en"}>{other.toUpperCase()}</a>
+  </header>
+  <main id="main">
+    <article class="wrap cs">
+      <span class="tag">{L(cs.kicker)}</span>
+      <h1>{L(cs.h1)}</h1>
+      <p class="lead">{L(cs.lead)}</p>
+      <dl class="facts cs-facts">{cs.facts.map(([k, v]) => <div><dt>{L(k)}</dt><dd>{L(v)}</dd></div>)}</dl>
+    </article>
+
+    <figure class="cs-cover wrap"><img src={cs.cover.src} alt={L(cs.cover.alt)} width="1600" height="1000" fetchpriority="high" /></figure>
+
+    <article class="wrap cs cs-body">
+      <section class="cs-sec"><h2>{L(cs.context.h)}</h2>{cs.context.p.map((p) => <p>{L(p)}</p>)}</section>
+      <section class="cs-sec"><h2>{L(cs.role.h)}</h2>{cs.role.p.map((p) => <p>{L(p)}</p>)}</section>
+      <section class="cs-sec cs-insight"><h2>{L(cs.insight.h)}</h2><p>{L(cs.insight.p)}</p></section>
+
+      <section class="cs-sec">
+        <h2>{ui.decisions}</h2>
+        {cs.decisions.map((d) => (
+          <div class="decision">
+            <h3>{L(d.h)}</h3>
+            <p>{L(d.p)}</p>
+            <p class="no">{L(d.instead)}</p>
+            {d.img && <figure class="dimg"><img src={d.img.src} alt={L(d.img.alt)} width="1600" height="1000" loading="lazy" decoding="async" /></figure>}
+          </div>
+        ))}
+      </section>
+
+      <section class="cs-sec">
+        <h2>{ui.evidence}</h2>
+        {cs.gallery.map((g) => (
+          <figure class="dimg"><img src={g.src} alt={L(g.alt)} width="1600" height="1000" loading="lazy" decoding="async" /><figcaption>{L(g.cap)}</figcaption></figure>
+        ))}
+      </section>
+
+      <section class="cs-sec"><h2>{L(cs.results.h)}</h2><ul>{cs.results.items.map((i) => <li>{L(i)}</li>)}</ul></section>
+      <section class="cs-sec"><h2>{L(cs.open.h)}</h2><ul>{cs.open.items.map((i) => <li>{L(i)}</li>)}</ul></section>
+
+      <div class="btns">
+        <a class="btn solid" href={L(cs.next.href)}>{ui.next}: {L(cs.next.title)} →</a>
+        <a class="btn" href="mailto:contact@brunoux.com">{ui.contact}</a>
+      </div>
+    </article>
+  </main>
+  <footer class="foot"><span class="mono">© 2026 Bruno Amorim</span><a class="mono" href={ui.backHref}>{ui.back}</a></footer>
+</BaseLayout>
+
+<style is:global>
+  body.case-page .cs { max-width: 820px; padding-top: 130px; }
+  body.case-page .cs-body { padding-top: 0; padding-bottom: 100px; }
+  body.case-page .cs h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.05; letter-spacing: -.04em; font-weight: 650; margin: 18px 0 0; }
+  body.case-page .cs .lead { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 22px 0 0; }
+  body.case-page .cs-facts { grid-template-columns: repeat(4, 1fr); }
+  body.case-page .cs-cover { max-width: 1120px; margin: 56px auto 0; }
+  body.case-page .cs-cover img, body.case-page .dimg img { width: 100%; height: auto; display: block; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  body.case-page .cs-sec { margin-top: 64px; }
+  body.case-page .cs-sec h2 { font-size: 28px; margin-bottom: 14px; }
+  body.case-page .cs-sec p, body.case-page .cs-sec li { font-size: 17px; line-height: 1.7; color: #2b3240; }
+  body.case-page .cs-sec ul { padding-left: 20px; display: grid; gap: 8px; }
+  body.case-page .cs-insight { border-left: 3px solid var(--acc); padding-left: 22px; }
+  body.case-page .decision { border-top: 1px solid var(--line); padding: 26px 0 8px; }
+  body.case-page .decision h3 { font-size: 23px; letter-spacing: -.02em; margin: 0 0 6px; }
+  body.case-page .decision .no { color: var(--ink-3); font-size: 15.5px; border-left: 2px solid var(--line-2); padding-left: 14px; }
+  body.case-page .dimg { margin: 22px 0 8px; }
+  body.case-page .dimg figcaption { font-size: 14px; color: var(--ink-3); margin-top: 10px; }
+  body.case-page .btns { margin-top: 56px; display: flex; flex-wrap: wrap; gap: 12px; }
+  body.case-page .skip { position: absolute; left: -9999px; }
+  body.case-page .skip:focus { left: 16px; top: 16px; z-index: 50; background: var(--card); padding: 10px 14px; border-radius: 8px; }
+  @media (max-width: 700px) { body.case-page .cs-facts { grid-template-columns: 1fr 1fr; } body.case-page .cs .lead { font-size: 18px; } }
+</style>

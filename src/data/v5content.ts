@@ -170,7 +170,7 @@ export const v5 = {
 export const flagships = [
   {
     slug: "world-bank",
-    href: { en: "/work/world-bank", pt: "/work/world-bank" },
+    href: { en: "/work/world-bank", pt: "/pt/trabalho/banco-mundial" },
     title: "World Bank / Ministry of Labor",
     meta: { en: "Public sector · 2025–26", pt: "Setor público · 2025–26" },
     image: "/images/projects/world-bank/cover.png",
@@ -189,7 +189,7 @@ export const flagships = [
   },
   {
     slug: "comgas",
-    href: { en: "/work/comgas", pt: "/work/comgas" },
+    href: { en: "/work/comgas", pt: "/pt/trabalho/comgas" },
     title: "Comgás",
     meta: { en: "Field operations · 2024–25", pt: "Operações de campo · 2024–25" },
     image: "/images/projects/comgas/cover.jpg",
