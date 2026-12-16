@@ -25,7 +25,7 @@ const shownTimeline = timelineItems.filter((i) => i.visibleOnHome || ["Iteris (F
 const base = lang === "pt" ? "/pt/" : "/";
 ---
 
-<BaseLayout title={t.meta.title} description={t.meta.description} lang={lang === "pt" ? "pt-BR" : "en"} bodyClass="v5">
+<BaseLayout title={t.meta.title} description={t.meta.description} image={`https://www.brunoux.com/og/home-${lang}.jpg`} lang={lang === "pt" ? "pt-BR" : "en"} bodyClass="v5">
   <a class="skip" href="#work">{lang === "pt" ? "Pular para os trabalhos" : "Skip to work"}</a>
   <header class="top" id="top">
     <a class="name" href={base}><i></i>Bruno Amorim</a>
