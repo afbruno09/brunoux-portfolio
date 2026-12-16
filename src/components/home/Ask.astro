@@ -1,0 +1,20 @@
+---
+import { chatSuggestions } from "../../data/chatSuggestions";
+const questions = JSON.stringify(chatSuggestions.map((s) => s.en));
+---
+<section class="ask">
+  <div class="wrap">
+    <a class="ask-card" href="/chat">
+      <div class="ask-in">
+        <span class="ask-badge"><span class="ask-dot"></span>AI assistant</span>
+        <h3>Prefer to ask<br />instead of scroll?</h3>
+        <p class="ask-sub">Try the AI version of this portfolio and ask about my work.</p>
+        <!-- decorative: the suggested questions type themselves out; the whole card is the link -->
+        <div class="ask-input" aria-hidden="true" data-questions={questions}>
+          <span class="ask-q is-placeholder" id="askQ">Ask about Bruno's work</span>
+          <span class="ask-send">→</span>
+        </div>
+      </div>
+    </a>
+  </div>
+</section>

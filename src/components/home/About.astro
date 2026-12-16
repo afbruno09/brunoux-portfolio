@@ -1,0 +1,15 @@
+---
+const statement =
+  "Product Designer working across research, UX strategy, interface design and product thinking. I help teams turn complex needs into clear flows, useful interfaces and systems that can evolve.";
+const words = statement.split(" ");
+---
+<section class="about">
+  <div class="wrap">
+    <p class="eyebrow">About</p>
+    <!-- the words fill in as you read down the page -->
+    <p class="statement" id="statement">
+      {words.map((w, i) => <><span class="w">{w}</span>{i < words.length - 1 ? " " : ""}</>)}
+    </p>
+    <a class="link" href="/about">More about me ›</a>
+  </div>
+</section>

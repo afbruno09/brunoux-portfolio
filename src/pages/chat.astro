@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { projects } from "../data/projects";
+import { chatSuggestions } from "../data/chatSuggestions";
 
 const projectPreviews = Object.fromEntries(
   projects.map(({ slug, title, category, thumbnail }) => [
@@ -154,42 +155,17 @@ const chatNavigationLinks = [
               </form>
 
               <div class="hero-chat-suggestions" aria-label="Suggested questions">
-                <button
-                  type="button"
-                  data-chat-suggestion="Which project best shows UX strategy?"
-                  data-chat-suggestion-en="Which project best shows UX strategy?"
-                  data-chat-suggestion-pt="Qual projeto mostra melhor UX Strategy?"
-                  data-i18n="chat.suggestionStrategy"
-                >
-                  UX Strategy
-                </button>
-                <button
-                  type="button"
-                  data-chat-suggestion="Does Bruno have experience with complex products?"
-                  data-chat-suggestion-en="Does Bruno have experience with complex products?"
-                  data-chat-suggestion-pt="Bruno tem experiência com produtos complexos?"
-                  data-i18n="chat.suggestionComplex"
-                >
-                  Complex products
-                </button>
-                <button
-                  type="button"
-                  data-chat-suggestion="Why hire Bruno?"
-                  data-chat-suggestion-en="Why hire Bruno?"
-                  data-chat-suggestion-pt="Por que contratar o Bruno?"
-                  data-i18n="chat.suggestionHire"
-                >
-                  Why hire Bruno?
-                </button>
-                <button
-                  type="button"
-                  data-chat-suggestion="Show me a case with impact"
-                  data-chat-suggestion-en="Show me a case with impact"
-                  data-chat-suggestion-pt="Mostre um case com impacto"
-                  data-i18n="chat.suggestionImpact"
-                >
-                  Biggest impact
-                </button>
+                {chatSuggestions.map((s) => (
+                  <button
+                    type="button"
+                    data-chat-suggestion={s.en}
+                    data-chat-suggestion-en={s.en}
+                    data-chat-suggestion-pt={s.pt}
+                    data-i18n={s.i18nKey}
+                  >
+                    {s.label}
+                  </button>
+                ))}
               </div>
             </div>
           </div>

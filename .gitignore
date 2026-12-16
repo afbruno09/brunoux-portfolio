@@ -6,3 +6,6 @@ dist
 .DS_Store
 desktop.ini
 .vercel
+.superpowers/
+test-results/
+playwright-report/

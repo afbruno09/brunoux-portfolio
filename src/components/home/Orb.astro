@@ -1,0 +1,20 @@
+---
+// The one orb. Each wrapper owns one job, so no two animations fight over a property:
+// #orbFollow = cursor lean · #orbGrow = light turn and ending · #orb = hero scale · .orb = breathing loop.
+---
+<div class="orb-wrap" aria-hidden="true">
+  <div class="orb-follow" id="orbFollow">
+    <div class="orb-grow" id="orbGrow">
+      <div class="orb-scale" id="orb">
+        <div class="orb">
+          <div class="orb-body">
+            <span class="swirl s1"></span><span class="swirl s2"></span>
+            <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+            <span class="core"></span><span class="grain"></span>
+          </div>
+        </div>
+      </div>
+      <span class="orb-light" id="orbLight"></span>
+    </div>
+  </div>
+</div>
