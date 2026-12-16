@@ -57,7 +57,7 @@ export const assistantKnowledge = {
     location: "São Paulo, Brazil",
     availability: "Remote worldwide",
     experienceSummary:
-      "Product Designer with 10+ years working across research, UX strategy, interface systems, and digital products.",
+      "Product Designer with 10 years (since 2016) working across research, UX strategy, interface systems, and digital products.",
     positioning:
       "Bruno designs clarity into complex digital products by turning research, business goals, and technical constraints into useful flows, interfaces, and systems.",
     industries: [

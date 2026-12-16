@@ -479,7 +479,7 @@ function buildMockResponse(question: string): ChatResponse {
       .join(", ");
 
     return {
-      answer: `Bruno has 10+ years of experience across product design, UX strategy, research, and interface systems. Recent contexts include ${recentExperience}.`,
+      answer: `Bruno has 10 years of experience (since 2016) across product design, UX strategy, research, and interface systems. Recent contexts include ${recentExperience}.`,
       links: preferredLinks("experience"),
       confidence: "high",
       category,

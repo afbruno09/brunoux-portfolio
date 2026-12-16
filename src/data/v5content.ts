@@ -19,7 +19,7 @@ export const v5 = {
       lede:
         "I design AI products and complex, regulated systems. I start with research, find the decision that matters, and design how the product — and the AI inside it — should behave.",
       facts: [
-        { k: "Experience", v: "8+ years in product design" },
+        { k: "Experience", v: "10 years in product design (since 2016)" },
         { k: "Sectors", v: "Public sector · energy · health · finance" },
         { k: "Research", v: "MSc, Human-AI Interaction · PUC-SP" },
         { k: "Based in", v: "Brazil · UTC-3 · remote" },
@@ -98,7 +98,7 @@ export const v5 = {
       lede:
         "Desenho produtos com IA e sistemas complexos e regulados. Começo pela pesquisa, encontro a decisão que importa e defino como o produto — e a IA dentro dele — deve se comportar.",
       facts: [
-        { k: "Experiência", v: "8+ anos em product design" },
+        { k: "Experiência", v: "10 anos em product design (desde 2016)" },
         { k: "Setores", v: "Setor público · energia · saúde · finanças" },
         { k: "Pesquisa", v: "Mestrado, Interação Humano-IA · PUC-SP" },
         { k: "Onde", v: "Brasil · UTC-3 · remoto" },
