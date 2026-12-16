@@ -163,6 +163,8 @@ body.v5 {
 
   @media (max-width: 960px) {
     header.top nav { display: none; }
+    header.top .name, header.top .lang { min-height: 44px; display: inline-flex; align-items: center; }
+    header.top .lang { padding: 0 16px; }
     .hero { grid-template-columns: 1fr; padding-top: 110px; }
     .sys { display: none; }
     .facts { grid-template-columns: 1fr 1fr; row-gap: 14px; }
