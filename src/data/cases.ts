@@ -26,6 +26,10 @@ export type CaseStudy = {
   gallery: { src: string; alt: Txt; cap: Txt }[];
   results: { h: Txt; items: Txt[] };
   open: { h: Txt; items: Txt[] };
+  learn: { h: Txt; p: Txt };
+  sources?: { label: string; url: string }[];
+  /** true once translated boards exist at /images/cases/<slug>/pt/<same file name> */
+  ptImages?: boolean;
 };
 
 const t = (en: string, pt: string): Txt => ({ en, pt });
@@ -49,6 +53,7 @@ export const cases: Record<string, CaseStudy> = {
       [t("Team", "Time"), t("Me + 1 PM, with the World Bank team", "Eu + 1 PM, com o time do Banco Mundial")],
       [t("Time", "Duração"), t("4 months · 2025–26", "4 meses · 2025–26")],
       [t("Outcome", "Resultado"), t("Approved; handed to the Ministry and the build vendor", "Aprovado; entregue ao Ministério e à empresa que vai desenvolver")],
+      [t("Scope", "Escopo"), t("64 hi-fi screens · 12 flows · 4 portals", "64 telas em alta · 12 fluxos · 4 portais")],
     ],
     cover: { src: "/images/cases/world-bank/00-cover.webp", alt: t("Portal Emprega Brasil prototype, home page", "Protótipo do Portal Emprega Brasil, página inicial") },
     context: {
@@ -61,6 +66,10 @@ export const cases: Record<string, CaseStudy> = {
         t(
           "The platform had to serve four audiences (workers, employers, social workers and training institutions) without exposing any of them to the complexity of the ecosystem behind it.",
           "A plataforma precisava atender quatro públicos (trabalhadores, empregadores, agentes do SINE e instituições de ensino) sem expor nenhum deles à complexidade do ecossistema por trás.",
+        ),
+        t(
+          "The scale behind it: the public employment network has about 1,400 SINE service points across Brazil, and 70 million workers had enabled the Carteira de Trabalho Digital by December 2023. Any friction in the front door is multiplied by that audience.",
+          "A escala por trás: a rede pública de emprego tem cerca de 1.400 postos do SINE no Brasil, e 70 milhões de trabalhadores tinham habilitado a Carteira de Trabalho Digital até dezembro de 2023. Qualquer atrito na porta de entrada é multiplicado por esse público.",
         ),
       ],
     },
@@ -137,6 +146,17 @@ export const cases: Record<string, CaseStudy> = {
         t("How often people leave the portal for an existing platform and come back, versus dropping off there.", "Com que frequência as pessoas saem do portal para uma plataforma existente e voltam, em vez de desistir lá."),
       ],
     },
+    learn: {
+      h: t("What I'd do differently", "O que eu faria diferente"),
+      p: t(
+        "I'd spend more of the four months on the design system. The four portals share patterns, but a deeper system (tokens, documented components, rules for each portal's variations) would make the product more scalable for the team that builds and extends it.",
+        "Eu dedicaria mais dos quatro meses ao design system. Os quatro portais compartilham padrões, mas um sistema mais profundo (tokens, componentes documentados, regras para as variações de cada portal) deixaria o produto mais escalável para o time que vai construir e expandir.",
+      ),
+    },
+    sources: [
+      { label: "MTE via CNT, Jul 2024: 1,434 SINE service points", url: "https://www.contadores.cnt.br/projetos/34/noticias/empresariais/2024/07/11/sine-tem-papel-fundamental-na-retomada-economica-do-pais-afirma-secretario-do-mte.html" },
+      { label: "Agência Gov / MTE, Jan 2024: 70 million workers on Carteira de Trabalho Digital", url: "https://agenciagov.ebc.com.br/noticias/202401/carteira-de-trabalho-digital-teve-685-milhoes-de-acessos-e-14-milhoes-de-novos-usuarios-em-2023" },
+    ],
   },
 
   comgas: {
@@ -157,6 +177,7 @@ export const cases: Record<string, CaseStudy> = {
       [t("Team", "Time"), t("Me + PM + full-stack + front-end dev", "Eu + PM + dev full-stack + dev front-end")],
       [t("Time", "Duração"), t("May 2024 – May 2025", "Mai 2024 – mai 2025")],
       [t("Outcome", "Resultado"), t("Built and delivered; paper procedures replaced", "Desenvolvido e entregue; papel substituído")],
+      [t("Scope", "Escopo"), t("42 mobile screens · 21 flow steps · 47 components", "42 telas mobile · 21 etapas de fluxo · 47 componentes")],
     ],
     cover: { src: "/images/cases/comgas/01-hero-two-surfaces.webp", alt: t("The field app on a phone and the office portal on a desktop", "O app de campo no celular e o portal no desktop") },
     context: {
@@ -257,6 +278,13 @@ export const cases: Record<string, CaseStudy> = {
         t("Time to complete an analysis on site, compared with the paper form.", "Tempo para concluir uma análise no local, comparado ao formulário em papel."),
         t("How often the safety gate blocks a job, and how long it takes to resolve.", "Com que frequência a trava de segurança bloqueia um trabalho, e quanto tempo leva para resolver."),
       ],
+    },
+    learn: {
+      h: t("What I'd do differently", "O que eu faria diferente"),
+      p: t(
+        "I'd roll the app out step by step instead of replacing the whole paper procedure at once, for example one section or one team at a time, so technicians could adopt the new way of working without friction and we could adjust before scaling.",
+        "Eu implantaria o app por etapas, em vez de trocar todo o procedimento em papel de uma vez, por exemplo uma seção ou uma equipe por vez, para os técnicos adotarem o novo jeito de trabalhar sem atrito e a gente ajustar antes de escalar.",
+      ),
     },
   },
 };
