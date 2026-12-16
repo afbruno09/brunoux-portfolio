@@ -61,7 +61,7 @@ const c = {
 }[lang];
 ---
 
-<BaseLayout title={c.title} description={c.desc} lang={lang === "pt" ? "pt-BR" : "en"} bodyClass="v5 case-page">
+<BaseLayout title={c.title} description={c.desc} image={`https://www.brunoux.com/og/ai-assistant-${lang}.jpg`} lang={lang === "pt" ? "pt-BR" : "en"} bodyClass="v5 case-page">
   <header class="top lined" id="top">
     <a class="name" href={lang === "pt" ? "/pt/" : "/"}><i></i>Bruno Amorim</a>
     <nav><a href={c.backHref}>{c.back}</a></nav>

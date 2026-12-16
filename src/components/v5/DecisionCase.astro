@@ -24,7 +24,7 @@ const ui = {
 }[lang];
 ---
 
-<BaseLayout title={`${L(cs.h1)} — Bruno Amorim`} description={L(cs.lead)} lang={lang === "pt" ? "pt-BR" : "en"} bodyClass="v5 case-page">
+<BaseLayout title={`${L(cs.h1)} — Bruno Amorim`} description={L(cs.lead)} image={`https://www.brunoux.com/og/${slug}-${lang}.jpg`} lang={lang === "pt" ? "pt-BR" : "en"} bodyClass="v5 case-page">
   <a class="skip" href="#main">{ui.skip}</a>
   <header class="top lined" id="top">
     <a class="name" href={lang === "pt" ? "/pt/" : "/"}><i></i>Bruno Amorim</a>
