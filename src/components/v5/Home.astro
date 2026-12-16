@@ -23,6 +23,7 @@ const researchLabels: Record<string, { en: string; pt: string }> = {
 };
 const shownTimeline = timelineItems.filter((i) => i.visibleOnHome || ["Iteris (Fiserv)", "BRQ (Itaú)", "Wipro"].includes(i.company));
 const base = lang === "pt" ? "/pt/" : "/";
+const cvHref = lang === "pt" ? "/files/bruno-amorim-curriculo.pdf" : "/files/bruno-amorim-resume.pdf";
 ---
 
 <BaseLayout title={t.meta.title} description={t.meta.description} image={`https://www.brunoux.com/og/home-${lang}.jpg`} lang={lang === "pt" ? "pt-BR" : "en"} bodyClass="v5">
@@ -49,7 +50,7 @@ const base = lang === "pt" ? "/pt/" : "/";
           <p class="lede">{t.hero.lede}</p>
           <div class="ctas">
             <a class="btn solid" href="#work">{t.hero.ctaWork}</a>
-            <a class="btn" href="/files/bruno-amorim-resume.pdf" download>{t.hero.ctaCv}</a>
+            <a class="btn" href={cvHref} download>{t.hero.ctaCv}</a>
           </div>
         </div>
 
@@ -179,7 +180,7 @@ const base = lang === "pt" ? "/pt/" : "/";
       <section class="block" id="experience">
         <div class="head">
           <h2 class="rv">{t.experience.title} <span>{t.experience.sub}</span></h2>
-          <a class="btn rv" href="/files/bruno-amorim-resume.pdf" download>{t.experience.cv} ↓</a>
+          <a class="btn rv" href={cvHref} download>{t.experience.cv} ↓</a>
         </div>
         <ol class="tl">
           {shownTimeline.map((it) => (
@@ -195,7 +196,7 @@ const base = lang === "pt" ? "/pt/" : "/";
         <div class="btns rv">
           <a class="btn solid" href="mailto:contact@brunoux.com">{t.contact.email}</a>
           <a class="btn" href="https://www.linkedin.com/in/bruno-amorimf" target="_blank" rel="noopener">{t.contact.linkedin} ↗</a>
-          <a class="btn" href="/files/bruno-amorim-resume.pdf" download>{t.contact.cv}</a>
+          <a class="btn" href={cvHref} download>{t.contact.cv}</a>
         </div>
       </section>
     </div>

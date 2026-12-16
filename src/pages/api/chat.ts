@@ -216,6 +216,9 @@ function viewProjectLabel(question: string, title: string) {
     : `View ${title}`;
 }
 
+const RESUME_EN = "/files/bruno-amorim-resume.pdf";
+const RESUME_PT = "/files/bruno-amorim-curriculo.pdf";
+
 // Labels for the site's standard destinations, so links match the answer's
 // language no matter what label the model chose.
 const standardLinkLabels: Record<string, Record<ResponseLanguage, string>> = {
@@ -237,6 +240,10 @@ function finalizeResponse(question: string, response: ChatResponse): ChatRespons
       return true;
     })
     .map((link) => {
+      // Portuguese answers get the Portuguese résumé.
+      if (language === "pt" && link.href === RESUME_EN) {
+        return { ...link, href: RESUME_PT, label: standardLinkLabels[RESUME_EN].pt };
+      }
       const standard = standardLinkLabels[link.href];
       if (standard) return { ...link, label: standard[language] };
 
