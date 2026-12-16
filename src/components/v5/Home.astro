@@ -1,0 +1,267 @@
+---
+/**
+ * v5 home. Structure follows the Brazil hiring research:
+ * screen 1 = name + role + principle + number band (+ method diagram whose outputs are the 3 cases);
+ * screen 2 = decision-led cases; then AI behaviour design (the differentiator), method, research, experience, contact.
+ * Low motion: wires draw once and reveals fade in; everything is static under prefers-reduced-motion.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { v5, flagships, moreProjects, type Lang } from "../../data/v5content";
+import { research } from "../../data/research";
+import { timelineItems } from "../../data/timeline";
+import "./v5.css";
+
+type Props = { lang: Lang };
+const { lang } = Astro.props;
+const t = v5[lang];
+const pick = <T,>(o: { en: T; pt: T }) => o[lang];
+
+const researchLabels: Record<string, { en: string; pt: string }> = {
+  masters: { en: "Master's research · in progress · PUC-SP · CNPq", pt: "Pesquisa de mestrado · em andamento · PUC-SP · CNPq" },
+  article: { en: "Article · 2026 · Revista OWL · 2nd of 7 authors", pt: "Artigo · 2026 · Revista OWL · 2º de 7 autores" },
+  talk: { en: "Talk · 2026 · 7º Congresso de IA da PUC-SP · live", pt: "Palestra · 2026 · 7º Congresso de IA da PUC-SP · ao vivo" },
+};
+const shownTimeline = timelineItems.filter((i) => i.visibleOnHome || ["Iteris (Fiserv)", "BRQ (Itaú)", "Wipro"].includes(i.company));
+const base = lang === "pt" ? "/pt/" : "/";
+---
+
+<BaseLayout title={t.meta.title} description={t.meta.description} lang={lang === "pt" ? "pt-BR" : "en"} bodyClass="v5">
+  <a class="skip" href="#work">{lang === "pt" ? "Pular para os trabalhos" : "Skip to work"}</a>
+  <header class="top" id="top">
+    <a class="name" href={base}><i></i>Bruno Amorim</a>
+    <nav aria-label={lang === "pt" ? "Principal" : "Main"}>
+      <a href="#work">{t.nav.work}</a>
+      <a href="#ai">{t.nav.ai}</a>
+      <a href="#research">{t.nav.research}</a>
+      <a href="#experience">{t.nav.experience}</a>
+      <a href="#contact">{t.nav.contact}</a>
+    </nav>
+    <a class="lang" href={t.nav.switchHref} hreflang={lang === "pt" ? "en" : "pt-BR"} aria-label={lang === "pt" ? "Read in English" : "Ler em português"}>{t.nav.switchLabel}</a>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="hero">
+        <div class="intro">
+          <span class="tag">{t.hero.role}</span>
+          <h1>Bruno<br />Amorim<i>.</i></h1>
+          <p class="claim">{t.hero.claim[0]} <em>{t.hero.claim[1]}</em></p>
+          <p class="lede">{t.hero.lede}</p>
+          <div class="ctas">
+            <a class="btn solid" href="#work">{t.hero.ctaWork}</a>
+            <a class="btn" href="/files/bruno-amorim-resume.pdf" download>{t.hero.ctaCv}</a>
+          </div>
+        </div>
+
+        <div class="sys" id="sys" aria-hidden="true">
+          <svg id="wires"></svg>
+          {t.hero.diagram.inputs.map((label, i) => (
+            <div class="node" data-id={`in${i}`} style={`left:${[13, 9, 13, 17][i]}%;top:${[12, 38, 64, 90][i]}%`}>
+              <small>{t.hero.diagram.inputLabel}</small>{label}
+            </div>
+          ))}
+          <div class="node core" data-id="core" style="left:54%;top:51%">
+            <small>{t.hero.diagram.coreLabel}</small>{t.hero.diagram.core}
+          </div>
+          {flagships.map((f, i) => (
+            <a class="node out" tabindex="-1" data-id={`out${i}`} href={pick(f.href)} style={`left:${[87, 91, 87][i]}%;top:${[20, 51, 82][i]}%`}>
+              <small>{t.hero.diagram.outLabel} 0{i + 1}</small>{f.title.split(" /")[0]}
+            </a>
+          ))}
+        </div>
+
+        <dl class="facts">
+          {t.hero.facts.map((f) => (
+            <div><dt>{f.k}</dt><dd>{f.v}</dd></div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="block" id="work">
+        <div class="head">
+          <h2 class="rv">{t.work.title} <span>{t.work.sub}</span></h2>
+          <p class="rv">{t.work.note}</p>
+        </div>
+        <div class="cases">
+          {flagships.map((f, i) => (
+            <a class="case rv" href={pick(f.href)}>
+              <div class="ctop">
+                <span class="num">0{i + 1}</span>
+                <h3>{f.title}</h3>
+                <span class="mono">{pick(f.meta)}</span>
+              </div>
+              <div class="cgrid">
+                <ol class="chainflow">
+                  <li><span class="k">{t.work.k.problem}</span><span class="box">{pick(f.problem)}</span></li>
+                  <li><span class="k">{t.work.k.decision}</span><span class="box">{pick(f.decision)}</span></li>
+                  <li class="res"><span class="k">{t.work.k.result}</span><span class="box">{pick(f.result)}</span></li>
+                </ol>
+                <div class={`shot ${f.image ? "" : "shot-ai"}`}>
+                  {f.image ? (
+                    <img src={f.image} alt="" loading="lazy" />
+                  ) : (
+                    <div class="mini-chat" aria-hidden="true">
+                      <p class="q">{lang === "pt" ? "O Bruno já trabalhou com fintech?" : "Has Bruno worked in fintech?"}</p>
+                      <p class="a">{lang === "pt" ? "Sim — na Iteris (Fiserv) e na BRQ (Itaú)…" : "Yes — at Iteris (Fiserv) and BRQ (Itaú)…"}</p>
+                      <p class="meta"><span>confidence: high</span><span>category: experience</span></p>
+                    </div>
+                  )}
+                  <span class="go">{t.work.read} →</span>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <div class="more rv">
+          <span class="mono">{t.work.moreTitle}</span>
+          <ul>
+            {moreProjects.map((p) => (
+              <li><a href={`/work/${p.slug}`}><b>{p.title}</b><span>{p[lang]}</span><i>→</i></a></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="block" id="ai">
+        <div class="ai rv">
+          <div>
+            <span class="tag light">{t.ai.tag}</span>
+            <h2>{t.ai.title}</h2>
+            <p>{t.ai.body}</p>
+            <a class="cta" href={pick(flagships[2].href)}>{t.ai.cta} →</a>
+          </div>
+          <div class="ai-right">
+            <ol class="signals">
+              {t.ai.signals.map((s) => (
+                <li><span class="n">{s.n}</span><div><b>{s.h}</b><p>{s.p}</p></div></li>
+              ))}
+            </ol>
+            <div class="chain" id="chain">
+              {t.ai.chain.map((c) => (
+                <div class={`c ${"cls" in c ? c.cls : ""}`}><span class="k">{c.k}</span><span class="v">{c.v}</span></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="method">
+        <div class="head"><h2 class="rv">{t.method.title} <span>{t.method.sub}</span></h2></div>
+        <div class="pipe rv">
+          {t.method.stages.map((s) => (
+            <div class="stage"><span class="n">{s.n}</span><h3>{s.h}</h3><p>{s.p}</p><div class="out">output → <b>{s.out}</b></div></div>
+          ))}
+        </div>
+      </section>
+
+      <section class="block" id="research">
+        <div class="head"><h2 class="rv">{t.research.title} <span>{t.research.sub}</span></h2></div>
+        <div class="refs">
+          {research.map((r) =>
+            r.href ? (
+              <a class="ref rv" href={r.href} target="_blank" rel="noopener">
+                <span class="mono">{researchLabels[r.kind][lang]}</span>
+                <h4 lang={r.kind === "talk" ? "pt-BR" : "en"}>{r.title}</h4>
+                <span class="cta">{r.kind === "talk" ? (lang === "pt" ? "Assistir à palestra ↗" : "Watch the talk ↗") : (lang === "pt" ? "Ler o artigo ↗" : "Read the article ↗")}</span>
+              </a>
+            ) : (
+              <div class="ref rv">
+                <span class="mono">{researchLabels[r.kind][lang]}</span>
+                <h4 lang="pt-BR">{r.title}</h4>
+                <span class="mono adv">{lang === "pt" ? "Orientador: Winfried Nöth · bolsa de mestrado CNPq" : "Advisor: Winfried Nöth · CNPq master's scholarship"}</span>
+              </div>
+            )
+          )}
+        </div>
+      </section>
+
+      <section class="block" id="experience">
+        <div class="head">
+          <h2 class="rv">{t.experience.title} <span>{t.experience.sub}</span></h2>
+          <a class="btn rv" href="/files/bruno-amorim-resume.pdf" download>{t.experience.cv} ↓</a>
+        </div>
+        <ol class="tl">
+          {shownTimeline.map((it) => (
+            <li class="it rv"><span class="y">{it.period}</span><span class="co">{it.company}</span><span class="ro">{it.role}</span></li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="contact" id="contact">
+        <span class="tag">{t.contact.tag}</span>
+        <h2 class="rv">{t.contact.title[0]}<br />{t.contact.title[1]} <em>{t.contact.em}</em></h2>
+        <p class="rv">{t.contact.body}</p>
+        <div class="btns rv">
+          <a class="btn solid" href="mailto:contact@brunoux.com">{t.contact.email}</a>
+          <a class="btn" href="https://www.linkedin.com/in/bruno-amorimf" target="_blank" rel="noopener">{t.contact.linkedin} ↗</a>
+          <a class="btn" href="/files/bruno-amorim-resume.pdf" download>{t.contact.cv}</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="sign" aria-hidden="true"><b>Bruno Amorim<i>.</i></b></div>
+  <footer class="foot">
+    <span class="mono">© 2026 Bruno Amorim</span>
+    <span class="mono">{t.footer.built}</span>
+  </footer>
+
+  <script>
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const NS = "http://www.w3.org/2000/svg";
+    const sys = document.getElementById("sys");
+    const svg = document.getElementById("wires");
+
+    function draw(animate: boolean) {
+      if (!sys || !svg) return;
+      svg.innerHTML = "";
+      if (getComputedStyle(sys).display === "none") return;
+      const box = sys.getBoundingClientRect();
+      const at = (id: string) => {
+        const el = sys.querySelector<HTMLElement>(`[data-id="${id}"]`)!;
+        const b = el.getBoundingClientRect();
+        return { x: b.left - box.left + b.width / 2, y: b.top - box.top + b.height / 2, w: el.offsetWidth / 2 };
+      };
+      const pairs = [["in0", "core"], ["in1", "core"], ["in2", "core"], ["in3", "core"], ["core", "out0"], ["core", "out1"], ["core", "out2"]];
+      pairs.forEach(([a, b], i) => {
+        const p = at(a), q = at(b);
+        const x1 = p.x + p.w, x2 = q.x - q.w, mx = (x1 + x2) / 2;
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", `M${x1},${p.y} C${mx},${p.y} ${mx},${q.y} ${x2},${q.y}`);
+        path.setAttribute("class", b.startsWith("out") ? "wire out" : "wire");
+        svg.appendChild(path);
+        if (animate) {
+          const L = path.getTotalLength();
+          path.style.strokeDasharray = `${L}`;
+          path.style.strokeDashoffset = `${L}`;
+          path.style.transition = `stroke-dashoffset .9s cubic-bezier(.65,0,.35,1) ${0.35 + i * 0.1}s`;
+          requestAnimationFrame(() => requestAnimationFrame(() => (path.style.strokeDashoffset = "0")));
+        }
+      });
+    }
+    draw(!reduce);
+    let rt: number | undefined;
+    addEventListener("resize", () => { clearTimeout(rt); rt = window.setTimeout(() => draw(false), 150); });
+
+    const top = document.getElementById("top");
+    addEventListener("scroll", () => top?.classList.toggle("lined", scrollY > 40), { passive: true });
+
+    if (!reduce && "IntersectionObserver" in window) {
+      document.documentElement.classList.add("motion");
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("in");
+          if (e.target.querySelector("#chain")) {
+            document.querySelectorAll("#chain .c").forEach((c, i) => setTimeout(() => c.classList.add("on"), 400 + i * 450));
+          }
+          io.unobserve(e.target);
+        });
+      }, { rootMargin: "0px 0px -12% 0px" });
+      document.querySelectorAll(".rv").forEach((el) => io.observe(el));
+    } else {
+      document.querySelectorAll("#chain .c").forEach((c) => c.classList.add("on"));
+    }
+  </script>
+</BaseLayout>
