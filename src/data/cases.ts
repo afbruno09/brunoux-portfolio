@@ -28,8 +28,8 @@ export type CaseStudy = {
   open: { h: Txt; items: Txt[] };
   learn: { h: Txt; p: Txt };
   sources?: { label: string; url: string }[];
-  /** true once translated boards exist at /images/cases/<slug>/pt/<same file name> */
-  ptImages?: boolean;
+  /** file names that have a translated board at /images/cases/<slug>/pt/<same file name>; others fall back to EN */
+  ptImages?: string[];
 };
 
 const t = (en: string, pt: string): Txt => ({ en, pt });
@@ -37,6 +37,7 @@ const t = (en: string, pt: string): Txt => ({ en, pt });
 export const cases: Record<string, CaseStudy> = {
   "world-bank": {
     slug: "world-bank",
+    ptImages: ["01-home-decision-layer.webp", "02-four-audiences.webp", "03-source-flow.webp", "04-one-journey.webp", "05-four-portals.webp"],
     href: t("/work/world-bank", "/pt/trabalho/banco-mundial"),
     next: { title: t("Comgás: paper safety forms to a field app", "Comgás: do formulário de segurança em papel ao app de campo"), href: t("/work/comgas", "/pt/trabalho/comgas") },
     kicker: t("Case 01 · Public sector · Information architecture", "Case 01 · Setor público · Arquitetura de informação"),
@@ -161,6 +162,7 @@ export const cases: Record<string, CaseStudy> = {
 
   comgas: {
     slug: "comgas",
+    ptImages: ["01-hero-two-surfaces.webp", "02-foundations.webp", "03-one-component-two-surfaces.webp", "05-conditional-flow.webp", "06-portal-patterns.webp", "07-handoff-rules.webp", "08-before-after.webp"],
     href: t("/work/comgas", "/pt/trabalho/comgas"),
     next: { title: t("Designing a portfolio AI assistant", "Desenhando um assistente de IA para o portfólio"), href: t("/work/ai-assistant", "/pt/trabalho/assistente-ia") },
     kicker: t("Case 02 · Energy · Field operations + design system", "Case 02 · Energia · Operações de campo + design system"),

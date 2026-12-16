@@ -13,7 +13,10 @@ const { slug, lang } = Astro.props;
 const cs = cases[slug];
 const L = (x: { en: string; pt: string }) => x[lang];
 // PT pages use the translated boards in a pt/ subfolder when the case has them.
-const pic = (src: string) => (lang === "pt" && cs.ptImages ? src.replace(/\/([^/]+)$/, "/pt/$1") : src);
+const pic = (src: string) => {
+  const file = src.split("/").pop() ?? "";
+  return lang === "pt" && cs.ptImages?.includes(file) ? src.replace(/\/([^/]+)$/, "/pt/$1") : src;
+};
 const other: CaseLang = lang === "pt" ? "en" : "pt";
 const ui = {
   en: { back: "← All work", backHref: "/#work", decisions: "Decisions", evidence: "More from the file", next: "Next case", contact: "Email me", skip: "Skip to content" },
